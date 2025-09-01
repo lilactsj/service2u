@@ -235,7 +235,7 @@ export function ServiceRequests({ user, onShowLogin }: ServiceRequestsProps) {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Category *
-                  </label>
+                {user?.role === 'provider' && selectedRequest.posted_by_id !== user?.id?.toString() && (
                   <select
                     value={formData.category}
                     onChange={(e) => {

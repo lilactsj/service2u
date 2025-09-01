@@ -186,6 +186,9 @@ function App() {
                             <Clock className="h-4 w-4 mr-1" />
                             {request.timeline}
                           </div>
+                          <div className="text-xs text-gray-400 mt-2">
+                            Posted by {request.posted_by} • {new Date(request.created_at).toLocaleDateString()}
+                          </div>
                         </div>
                       </div>
                     ))}
