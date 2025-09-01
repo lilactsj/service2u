@@ -235,7 +235,7 @@ export function ServiceRequests({ user, onShowLogin }: ServiceRequestsProps) {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Category *
-                {user?.role === 'provider' && selectedRequest.posted_by_id !== user?.id?.toString() && (
+                  </label>
                   <select
                     value={formData.category}
                     onChange={(e) => {
@@ -614,17 +614,19 @@ export function ServiceRequests({ user, onShowLogin }: ServiceRequestsProps) {
                           <Eye className="h-4 w-4 mr-2" />
                           View Details
                         </button>
-                        <button 
-                          onClick={() => handleSendQuote(request)}
-                          className={`px-6 py-2 rounded-lg font-medium transition-colors ${
-                            !user || user.role !== 'provider'
-                              ? 'bg-gray-300 text-gray-600 cursor-not-allowed'
-                              : 'bg-blue-600 text-white hover:bg-blue-700'
-                          }`}
-                          disabled={!user || user.role !== 'provider'}
-                        >
-                          {!user ? 'Sign In to Quote' : user.role !== 'provider' ? 'Switch to Provider' : 'Send Quote'}
-                        </button>
+                        {user?.role === 'provider' && selectedRequest.posted_by_id !== user?.id?.toString() && (
+                          <button 
+                            onClick={() => handleSendQuote(request)}
+                            className={`px-6 py-2 rounded-lg font-medium transition-colors ${
+                              !user || user.role !== 'provider'
+                                ? 'bg-gray-300 text-gray-600 cursor-not-allowed'
+                                : 'bg-blue-600 text-white hover:bg-blue-700'
+                            }`}
+                            disabled={!user || user.role !== 'provider'}
+                          >
+                            {!user ? 'Sign In to Quote' : user.role !== 'provider' ? 'Switch to Provider' : 'Send Quote'}
+                          </button>
+                        )}
                       </div>
                     </div>
                   ))
