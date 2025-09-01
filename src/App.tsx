@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { DollarSign, MapPin, Clock } from 'lucide-react';
 import Navigation from './components/Navigation';
 import { Hero } from './components/Hero';
 import { ServiceCategories } from './components/ServiceCategories';
