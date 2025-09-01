@@ -116,8 +116,8 @@ export function ServiceRequests({ user, onShowLogin }: ServiceRequestsProps) {
 
     const result = await createRequest({
       ...formData,
-      postedBy: user.name,
-      postedById: user.id?.toString() || '',
+      posted_by: user.name,
+      posted_by_id: user.id?.toString() || '',
       status: 'active'
     });
 
