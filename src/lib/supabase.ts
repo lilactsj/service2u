@@ -148,3 +148,104 @@ export interface QuoteResponse {
   status: 'pending' | 'accepted' | 'rejected';
   created_at: string;
 }
+
+export interface TimeChangeRequest {
+  id: string;
+  booking_id: string;
+  requested_by: string;
+  current_date: string;
+  current_time: string;
+  requested_date: string;
+  requested_time: string;
+  reason?: string;
+  status: 'pending' | 'approved' | 'declined' | 'counter_proposed';
+  counter_proposal_date?: string;
+  counter_proposal_time?: string;
+  counter_proposal_reason?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  booking_id?: string;
+  sender_id: string;
+  receiver_id: string;
+  original_message: string;
+  translated_message?: string;
+  sender_language: string;
+  receiver_language: string;
+  message_type: 'text' | 'image' | 'file' | 'system';
+  file_url?: string;
+  read_at?: string;
+  created_at: string;
+}
+
+export interface TaskChecklist {
+  id: string;
+  booking_id: string;
+  client_id: string;
+  title: string;
+  description?: string;
+  service_type: string;
+  rooms: string[];
+  special_instructions?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ChecklistItem {
+  id: string;
+  checklist_id: string;
+  task_name: string;
+  task_description?: string;
+  room?: string;
+  priority: 'low' | 'medium' | 'high';
+  estimated_minutes: number;
+  order_index: number;
+  created_at: string;
+}
+
+export interface TaskCompletion {
+  id: string;
+  checklist_item_id: string;
+  completed_by: string;
+  completed_at: string;
+  notes?: string;
+  photo_urls: string[];
+  quality_rating?: number;
+}
+
+export interface UserConnection {
+  id: string;
+  requester_id: string;
+  addressee_id: string;
+  status: 'pending' | 'accepted' | 'declined' | 'blocked';
+  connection_type: 'friend' | 'favorite_provider' | 'regular_client';
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Notification {
+  id: string;
+  user_id: string;
+  title: string;
+  message: string;
+  type: 'booking' | 'time_change' | 'job_completion' | 'message' | 'connection' | 'payment';
+  data: any;
+  read_at?: string;
+  voice_enabled: boolean;
+  push_sent: boolean;
+  created_at: string;
+}
+
+export interface ProviderAvailability {
+  id: string;
+  provider_id: string;
+  date: string;
+  start_time: string;
+  end_time: string;
+  is_available: boolean;
+  booking_id?: string;
+  created_at: string;
+}

@@ -17,11 +17,15 @@ import { AdminDashboard } from './components/AdminDashboard';
 import { LoginModal } from './components/LoginModal';
 import { Footer } from './components/Footer';
 import { TokenWallet } from './components/TokenWallet';
+import { ConnectionsManager } from './components/ConnectionsManager';
+import { TaskChecklist } from './components/TaskChecklist';
+import { useBookings } from './hooks/useBookings';
 
 function App() {
   const [activeView, setActiveView] = useState('home');
   const [selectedService, setSelectedService] = useState(null);
   const { requests } = useRequests();
+  const { bookings } = useBookings(user?.id);
   const [user, setUser] = useState(() => {
     // Check for persisted user data on app load
     const savedUser = localStorage.getItem('service2u_user');
@@ -88,7 +92,7 @@ function App() {
 
   const handleViewChange = (view: string) => {
     // Check if view requires authentication
-    if (['requests', 'profile'].includes(view) && !user) {
+    if (['requests', 'profile', 'connections', 'bookings'].includes(view) && !user) {
       setLoginMessage(`Please sign in to access ${view === 'requests' ? 'service requests' : view}`);
       setShowLogin(true);
       return;
@@ -142,6 +146,72 @@ function App() {
         return <MapView onBookService={handleBookService} user={user} onShowLogin={() => setShowLogin(true)} />;
       case 'profile':
         return user?.role === 'provider' ? <TradeProfile user={user} /> : <UserProfile user={user} onViewChange={setActiveView} />;
+      case 'connections':
+        return <ConnectionsManager />;
+      case 'bookings':
+        return (
+          <div className="py-8">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <h1 className="text-3xl font-bold text-gray-900 mb-8">My Bookings</h1>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                {bookings.map((booking) => (
+                  <div key={booking.id} className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <div className="flex items-start justify-between mb-4">
+                      <div>
+                        <h3 className="text-lg font-semibold text-gray-900">{booking.service_title}</h3>
+                        <p className="text-gray-600">{booking.service_description}</p>
+                      </div>
+                      <span className={`px-3 py-1 rounded-full text-sm font-medium ${
+                        booking.status === 'confirmed' ? 'bg-green-100 text-green-800' :
+                        booking.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                        booking.status === 'completed' ? 'bg-blue-100 text-blue-800' :
+                        'bg-gray-100 text-gray-800'
+                      }`}>
+                        {booking.status}
+                      </span>
+                    </div>
+                    
+                    <div className="space-y-2 text-sm text-gray-600 mb-4">
+                      <div className="flex items-center">
+                        <Calendar className="h-4 w-4 mr-2" />
+                        {new Date(booking.booking_date).toLocaleDateString()} at {booking.booking_time}
+                      </div>
+                      <div className="flex items-center">
+                        <MapPin className="h-4 w-4 mr-2" />
+                        {booking.location}
+                      </div>
+                      <div className="flex items-center">
+                        <DollarSign className="h-4 w-4 mr-2" />
+                        ${booking.total_amount}
+                      </div>
+                    </div>
+                    
+                    <div className="flex space-x-2">
+                      <button className="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg font-medium hover:bg-blue-700">
+                        View Details
+                      </button>
+                      {booking.status === 'confirmed' && (
+                        <button className="px-4 py-2 border border-gray-300 rounded-lg font-medium hover:bg-gray-50">
+                          Request Time Change
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+                
+                {bookings.length === 0 && (
+                  <div className="col-span-2 text-center py-12">
+                    <Calendar className="h-16 w-16 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-semibold text-gray-900 mb-2">No bookings yet</h3>
+                    <p className="text-gray-600">
+                      Your bookings will appear here once you book a service.
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        );
       case 'neighborhood':
         return <NeighborhoodHub />;
       case 'feedback':
