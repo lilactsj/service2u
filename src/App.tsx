@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { DollarSign, MapPin, Clock } from 'lucide-react';
+import { DollarSign, MapPin, Clock, Calendar } from 'lucide-react';
 import Navigation from './components/Navigation';
 import { Hero } from './components/Hero';
 import { ServiceCategories } from './components/ServiceCategories';
@@ -19,13 +19,14 @@ import { Footer } from './components/Footer';
 import { TokenWallet } from './components/TokenWallet';
 import { ConnectionsManager } from './components/ConnectionsManager';
 import { TaskChecklist } from './components/TaskChecklist';
+import { ConnectionsManager } from './components/ConnectionsManager';
+import { TaskChecklist } from './components/TaskChecklist';
 import { useBookings } from './hooks/useBookings';
 
 function App() {
   const [activeView, setActiveView] = useState('home');
   const [selectedService, setSelectedService] = useState(null);
   const { requests } = useRequests();
-  const { bookings } = useBookings(user?.id);
   const [user, setUser] = useState(() => {
     // Check for persisted user data on app load
     const savedUser = localStorage.getItem('service2u_user');
@@ -36,6 +37,7 @@ function App() {
     }
     return userData;
   });
+  const { bookings } = useBookings(user?.id);
   const [showLogin, setShowLogin] = useState(false);
   const [loginMessage, setLoginMessage] = useState('');
   const [showTokenWallet, setShowTokenWallet] = useState(false);
@@ -146,6 +148,8 @@ function App() {
         return <MapView onBookService={handleBookService} user={user} onShowLogin={() => setShowLogin(true)} />;
       case 'profile':
         return user?.role === 'provider' ? <TradeProfile user={user} /> : <UserProfile user={user} onViewChange={setActiveView} />;
+      case 'connections':
+        return <ConnectionsManager />;
       case 'connections':
         return <ConnectionsManager />;
       case 'bookings':
