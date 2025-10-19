@@ -73,7 +73,9 @@ export function useAuth() {
             name: userData.name,
             role: userData.role || 'client',
             phone: userData.phone,
-            location: userData.location
+            location: userData.location,
+            verified: false,
+            token_balance: 2450
           });
 
         if (profileError) {
@@ -88,7 +90,19 @@ export function useAuth() {
               user_id: data.user.id,
               service_category: userData.serviceCategory || 'General Services',
               description: userData.description || 'Professional service provider',
-              hourly_rate: userData.hourlyRate || 50
+              hourly_rate: userData.hourlyRate || 50,
+              availability_status: 'available',
+              response_time: '< 1 hour',
+              completed_jobs: 0,
+              average_rating: 5.0,
+              total_reviews: 0,
+              professional: false,
+              incorporated: false,
+              insured: false,
+              certified: false,
+              background_check: false,
+              address_verified: false,
+              certifications: []
             });
 
           if (providerError) {

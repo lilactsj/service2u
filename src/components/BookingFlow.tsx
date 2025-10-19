@@ -24,7 +24,7 @@ export function BookingFlow({ service, onClose }: BookingFlowProps) {
   });
 
   const fetchAvailableSlots = async (date: string) => {
-    const { data } = await getAvailableSlots(service.id, date);
+    const { data } = await getAvailableSlots(service.id?.toString() || '1', date);
     setAvailableSlots(data);
   };
 
@@ -47,7 +47,7 @@ export function BookingFlow({ service, onClose }: BookingFlowProps) {
 
     const booking = {
       client_id: user.id,
-      provider_id: service.id,
+      provider_id: service.id?.toString() || '1',
       service_title: service.specificService || service.service,
       service_description: service.description,
       booking_date: bookingData.date,

@@ -19,8 +19,6 @@ import { Footer } from './components/Footer';
 import { TokenWallet } from './components/TokenWallet';
 import { ConnectionsManager } from './components/ConnectionsManager';
 import { TaskChecklist } from './components/TaskChecklist';
-import { ConnectionsManager } from './components/ConnectionsManager';
-import { TaskChecklist } from './components/TaskChecklist';
 import { useBookings } from './hooks/useBookings';
 
 function App() {

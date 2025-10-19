@@ -1,6 +1,6 @@
 @@ .. @@
  import React, { useState } from 'react';
--import { Home, Search, MapPin, MessageSquare, User, Menu, X, LogOut, Settings, Coins } from 'lucide-react';
+import { Home, Search, MapPin, MessageSquare, User, Menu, X, LogOut, Settings, Coins, Bell, Users, Calendar } from 'lucide-react';
 +import { Home, Search, MapPin, MessageSquare, User, Menu, X, LogOut, Settings, Coins, Bell, Users, Calendar, CheckSquare } from 'lucide-react';
 +import { NotificationCenter } from './NotificationCenter';
 +import { useNotifications } from '../hooks/useNotifications';

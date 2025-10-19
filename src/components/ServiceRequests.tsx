@@ -538,14 +538,9 @@ export function ServiceRequests({ user, onShowLogin }: ServiceRequestsProps) {
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value)}
                     className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  >
-                    <option value="recent">Most Recent</option>
-                    <option value="budget">Highest Budget</option>
-                    <option value="responses">Most Responses</option>
-                    <option value="urgency">Most Urgent</option>
-                  </select>
+              className="bg-blue-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-blue-700"
                 </div>
-              </div>
+              Send Quote
             </div>
           )}
 
