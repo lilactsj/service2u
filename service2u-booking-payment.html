@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Confirm booking — Service2U</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #faf6f1;
+    --bg-warm:   #f3ebe0;
+    --bg-card:   #ffffff;
+    --ink:       #2a1f18;
+    --ink-soft:  #6b594c;
+    --ink-mute:  #9a8979;
+    --terracotta:#c45a3a;
+    --terracotta-deep:#a8472b;
+    --clay:      #e9c9a8;
+    --line:      #e4d8c7;
+    --line-soft: #efe6d6;
+    --green:     #2d6e3e;
+    --green-bg:  #eaf5ed;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter Tight', sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: .03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ─── TOP BAR ─── */
+  .topbar {
+    border-bottom: 1px solid var(--line);
+    padding: 18px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg);
+    position: relative;
+    z-index: 2;
+  }
+  .logo {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .logo-mark {
+    width: 20px; height: 20px;
+    background: var(--terracotta);
+    border-radius: 50%;
+    position: relative;
+  }
+  .logo-mark::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    background: var(--bg);
+    border-radius: 50%;
+  }
+  .secure-badge {
+    font-size: 12px;
+    color: var(--ink-soft);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .secure-badge svg { color: var(--green); }
+
+  /* ─── LAYOUT ─── */
+  .shell {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 48px 32px 80px;
+    gap: 56px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .step-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--terracotta);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .step-label::before {
+    content: "";
+    width: 24px;
+    height: 1px;
+    background: var(--terracotta);
+  }
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: clamp(32px, 4vw, 44px);
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+    margin-bottom: 12px;
+  }
+  h1 em { font-style: italic; color: var(--terracotta); font-weight: 300; }
+  .step-sub {
+    color: var(--ink-soft);
+    font-size: 16px;
+    margin-bottom: 40px;
+    max-width: 520px;
+  }
+
+  /* ─── PROVIDER CARD ─── */
+  .provider-card {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 32px;
+    position: relative;
+  }
+  .provider-card .ribbon {
+    position: absolute;
+    top: -10px; left: 24px;
+    background: var(--terracotta);
+    color: white;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+  .av-md {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: var(--terracotta);
+    color: white;
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .provider-info { flex: 1; }
+  .provider-name {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    margin-bottom: 2px;
+  }
+  .provider-rating {
+    font-size: 13px;
+    color: var(--ink-soft);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .stars { color: #d4a256; letter-spacing: 1px; }
+  .provider-edit {
+    font-size: 13px;
+    color: var(--ink-soft);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 1px;
+    flex-shrink: 0;
+  }
+  .provider-edit:hover { color: var(--terracotta); border-color: var(--terracotta); }
+
+  /* ─── SECTIONS ─── */
+  .section {
+    margin-bottom: 36px;
+  }
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title .num {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--terracotta);
+    color: white;
+    font-size: 12px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fraunces', serif;
+  }
+
+  /* ─── DATETIME OPTIONS ─── */
+  .datetime-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .dt-card {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .dt-card:hover { border-color: var(--clay); }
+  .dt-card.selected {
+    border-color: var(--terracotta);
+    background: #fffaf6;
+  }
+  .dt-day {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-mute);
+    margin-bottom: 6px;
+  }
+  .dt-card.selected .dt-day { color: var(--terracotta); }
+  .dt-date {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .dt-month {
+    font-size: 11px;
+    color: var(--ink-soft);
+  }
+
+  .time-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .time-pill {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 9px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--ink-soft);
+    transition: all .15s;
+  }
+  .time-pill:hover { border-color: var(--clay); color: var(--ink); }
+  .time-pill.selected {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  /* ─── PAYMENT METHODS ─── */
+  .payment-methods {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .pay-method {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 20px;
+    cursor: pointer;
+    transition: all .15s;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .pay-method:hover { border-color: var(--clay); }
+  .pay-method.selected {
+    border-color: var(--terracotta);
+    background: #fffaf6;
+  }
+  .radio {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line);
+    background: var(--bg);
+    flex-shrink: 0;
+    transition: all .15s;
+    position: relative;
+  }
+  .pay-method.selected .radio {
+    border-color: var(--terracotta);
+  }
+  .pay-method.selected .radio::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    background: var(--terracotta);
+    border-radius: 50%;
+  }
+  .pay-method-info { flex: 1; }
+  .pay-method-name { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+  .pay-method-meta { font-size: 12px; color: var(--ink-mute); }
+  .card-icons {
+    display: flex;
+    gap: 6px;
+  }
+  .card-chip {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 10px;
+    background: var(--bg-warm);
+    color: var(--ink-soft);
+    padding: 4px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ─── CARD FORM ─── */
+  .card-form {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px;
+    margin-top: 12px;
+  }
+  .card-form-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-mute);
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .stripe-tag {
+    font-size: 10px;
+    color: var(--ink-mute);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .input-row {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .input-row.split { grid-template-columns: 1fr 100px; }
+  .input-wrap {
+    position: relative;
+  }
+  .input-wrap label {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    font-size: 13px;
+    color: var(--ink-mute);
+    pointer-events: none;
+    transition: all .15s;
+  }
+  .input-wrap input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 24px 16px 8px;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--ink);
+    outline: none;
+    transition: border-color .15s;
+  }
+  .input-wrap input:focus { border-color: var(--terracotta); }
+  .input-wrap input:focus + label,
+  .input-wrap input:not(:placeholder-shown) + label {
+    top: 6px;
+    font-size: 11px;
+    color: var(--terracotta);
+  }
+  .input-wrap input::placeholder { color: transparent; }
+
+  /* ─── TERMS ─── */
+  .terms {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 28px;
+    cursor: pointer;
+  }
+  .checkbox {
+    width: 18px; height: 18px;
+    border-radius: 5px;
+    border: 1.5px solid var(--line);
+    background: var(--bg);
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 11px;
+    transition: all .15s;
+  }
+  .terms.checked .checkbox {
+    background: var(--terracotta);
+    border-color: var(--terracotta);
+  }
+  .terms-text {
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+  }
+  .terms-text a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /* ─── SUMMARY ─── */
+  .summary {
+    position: sticky;
+    top: 32px;
+    align-self: start;
+  }
+  .summary-card {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 30px 60px -30px rgba(168, 71, 43, .12);
+  }
+  .summary-eyebrow {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--ink-mute);
+    margin-bottom: 8px;
+  }
+  .summary-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 20px;
+    letter-spacing: -0.01em;
+    margin-bottom: 24px;
+  }
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    font-size: 14px;
+  }
+  .summary-row .label { color: var(--ink-soft); }
+  .summary-row .value { color: var(--ink); font-weight: 500; }
+
+  .divider {
+    height: 1px;
+    background: var(--line-soft);
+    margin: 8px 0;
+  }
+
+  .total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 16px 0 4px;
+  }
+  .total-row .label {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 17px;
+  }
+  .total-row .value {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 28px;
+    letter-spacing: -0.02em;
+  }
+
+  .deposit-block {
+    background: linear-gradient(180deg, #fff5ee 0%, var(--bg-card) 100%);
+    border: 1px solid var(--clay);
+    border-radius: 14px;
+    padding: 20px;
+    margin: 20px 0;
+    text-align: center;
+  }
+  .deposit-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--terracotta);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .deposit-amount {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 38px;
+    letter-spacing: -0.025em;
+    line-height: 1;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .deposit-amount em { font-style: italic; color: var(--terracotta); font-weight: 300; }
+  .deposit-meta {
+    font-size: 12px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+
+  .pay-button {
+    width: 100%;
+    background: var(--ink);
+    color: var(--bg);
+    border: none;
+    border-radius: 999px;
+    padding: 16px 24px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .25s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .pay-button:hover {
+    background: var(--terracotta);
+    transform: translateY(-1px);
+  }
+
+  .trust-row {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 20px;
+    font-size: 11px;
+    color: var(--ink-mute);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .trust-row .item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ─── REVEAL ─── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    animation: reveal .6s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+  .delay-1 { animation-delay: .05s; }
+  .delay-2 { animation-delay: .12s; }
+  .delay-3 { animation-delay: .19s; }
+  .delay-4 { animation-delay: .26s; }
+  @keyframes reveal { to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 920px) {
+    .shell { grid-template-columns: 1fr; gap: 32px; padding: 32px 20px 60px; }
+    .summary { position: static; }
+    .datetime-grid { grid-template-columns: repeat(2, 1fr); }
+    .topbar { padding: 14px 20px; }
+  }
+</style>
+<link rel="stylesheet" href="../prototype.css?v=interactive-8">
+</head>
+<body>
+
+<div class="topbar">
+  <a href="#" class="logo">
+    <span class="logo-mark"></span>
+    <span>Service2U</span>
+  </a>
+  <div class="secure-badge">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    Secure checkout · powered by Stripe
+  </div>
+</div>
+
+<div class="shell">
+
+  <!-- ─── FORM ─── -->
+  <div>
+    <div class="reveal">
+      <div class="step-label">Final step</div>
+      <h1>Confirm your <em>booking</em>.</h1>
+      <p class="step-sub">A 20% deposit holds your slot. The rest is charged after the job is complete.</p>
+    </div>
+
+    <!-- Provider -->
+    <div class="provider-card reveal delay-1">
+      <span class="ribbon">Your choice</span>
+      <div class="av-md">M</div>
+      <div class="provider-info">
+        <div class="provider-name">Maia's Cleaning Co.</div>
+        <div class="provider-rating">
+          <span class="stars">★★★★★</span>
+          <span>4.9 · 148 reviews · Auckland</span>
+        </div>
+      </div>
+      <a href="#" class="provider-edit">Change</a>
+    </div>
+
+    <!-- Schedule -->
+    <div class="section reveal delay-2">
+      <div class="section-title"><span class="num">1</span> Pick a date</div>
+      <div class="datetime-grid">
+        <div class="dt-card" data-dt>
+          <div class="dt-day">Today</div>
+          <div class="dt-date">8</div>
+          <div class="dt-month">May</div>
+        </div>
+        <div class="dt-card selected" data-dt>
+          <div class="dt-day">Tomorrow</div>
+          <div class="dt-date">9</div>
+          <div class="dt-month">May</div>
+        </div>
+        <div class="dt-card" data-dt>
+          <div class="dt-day">Sat</div>
+          <div class="dt-date">10</div>
+          <div class="dt-month">May</div>
+        </div>
+        <div class="dt-card" data-dt>
+          <div class="dt-day">Sun</div>
+          <div class="dt-date">11</div>
+          <div class="dt-month">May</div>
+        </div>
+      </div>
+      <div class="time-pills">
+        <div class="time-pill" data-time>8:00 AM</div>
+        <div class="time-pill selected" data-time>10:00 AM</div>
+        <div class="time-pill" data-time>12:00 PM</div>
+        <div class="time-pill" data-time>2:00 PM</div>
+        <div class="time-pill" data-time>4:00 PM</div>
+      </div>
+    </div>
+
+    <!-- Payment -->
+    <div class="section reveal delay-3">
+      <div class="section-title"><span class="num">2</span> Payment method</div>
+      <div class="payment-methods">
+        <div class="pay-method selected" data-pay>
+          <div class="radio"></div>
+          <div class="pay-method-info">
+            <div class="pay-method-name">Credit or debit card</div>
+            <div class="pay-method-meta">Visa, Mastercard, Amex</div>
+          </div>
+          <div class="card-icons">
+            <span class="card-chip">VISA</span>
+            <span class="card-chip">MC</span>
+            <span class="card-chip">AMEX</span>
+          </div>
+        </div>
+        <div class="pay-method" data-pay>
+          <div class="radio"></div>
+          <div class="pay-method-info">
+            <div class="pay-method-name">Apple Pay</div>
+            <div class="pay-method-meta">Pay securely with Touch or Face ID</div>
+          </div>
+          <div class="card-icons">
+            <span class="card-chip">APPLE PAY</span>
+          </div>
+        </div>
+        <div class="pay-method" data-pay>
+          <div class="radio"></div>
+          <div class="pay-method-info">
+            <div class="pay-method-name">Google Pay</div>
+            <div class="pay-method-meta">Quick checkout with your Google account</div>
+          </div>
+          <div class="card-icons">
+            <span class="card-chip">G PAY</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-form">
+        <div class="card-form-title">
+          Card details
+          <span class="stripe-tag">🔒 Encrypted by Stripe</span>
+        </div>
+        <div class="input-row">
+          <div class="input-wrap">
+            <input type="text" id="card" placeholder=" " value="4242 4242 4242 4242" />
+            <label for="card">Card number</label>
+          </div>
+        </div>
+        <div class="input-row split">
+          <div class="input-wrap">
+            <input type="text" id="exp" placeholder=" " value="12 / 28" />
+            <label for="exp">Expiry</label>
+          </div>
+          <div class="input-wrap">
+            <input type="text" id="cvc" placeholder=" " value="123" />
+            <label for="cvc">CVC</label>
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="input-wrap">
+            <input type="text" id="name" placeholder=" " value="Ella Whitford" />
+            <label for="name">Name on card</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SUMMARY ─── -->
+  <aside class="summary reveal delay-2">
+    <div class="summary-card">
+      <div class="summary-eyebrow">Order summary</div>
+      <div class="summary-title">Deep clean · 3-bed townhouse</div>
+
+      <div class="summary-row">
+        <span class="label">Service</span>
+        <span class="value">Deep clean</span>
+      </div>
+      <div class="summary-row">
+        <span class="label">Property</span>
+        <span class="value">3 bed · 2 bath</span>
+      </div>
+      <div class="summary-row">
+        <span class="label">Extras</span>
+        <span class="value">Oven, windows</span>
+      </div>
+      <div class="summary-row">
+        <span class="label">Date</span>
+        <span class="value">9 May, 10:00 AM</span>
+      </div>
+      <div class="summary-row">
+        <span class="label">Provider</span>
+        <span class="value">Maia's Cleaning</span>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="summary-row">
+        <span class="label">Subtotal</span>
+        <span class="value">$148.00</span>
+      </div>
+      <div class="summary-row">
+        <span class="label">Service fee</span>
+        <span class="value">$8.00</span>
+      </div>
+      <div class="summary-row">
+        <span class="label">GST (15%)</span>
+        <span class="value">$23.40</span>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="total-row">
+        <span class="label">Total</span>
+        <span class="value">$179.40</span>
+      </div>
+
+      <div class="deposit-block">
+        <div class="deposit-label">Pay today (deposit)</div>
+        <div class="deposit-amount"><em>$35.88</em></div>
+        <div class="deposit-meta">20% deposit · refundable up to 24h before</div>
+      </div>
+
+      <div class="terms checked" id="terms">
+        <div class="checkbox">✓</div>
+        <div class="terms-text">
+          I agree to the <a href="#">Terms of Service</a> and understand the <a href="#">cancellation policy</a>.
+        </div>
+      </div>
+
+      <button class="pay-button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Confirm & pay deposit · $35.88
+      </button>
+
+      <div class="trust-row">
+        <div class="item">🔒 SSL secure</div>
+        <div class="item">↻ Refundable</div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+  document.querySelectorAll('[data-dt]').forEach(d => {
+    d.addEventListener('click', () => {
+      document.querySelectorAll('[data-dt]').forEach(x => x.classList.remove('selected'));
+      d.classList.add('selected');
+    });
+  });
+  document.querySelectorAll('[data-time]').forEach(d => {
+    d.addEventListener('click', () => {
+      document.querySelectorAll('[data-time]').forEach(x => x.classList.remove('selected'));
+      d.classList.add('selected');
+    });
+  });
+  document.querySelectorAll('[data-pay]').forEach(d => {
+    d.addEventListener('click', () => {
+      document.querySelectorAll('[data-pay]').forEach(x => x.classList.remove('selected'));
+      d.classList.add('selected');
+    });
+  });
+  document.getElementById('terms').addEventListener('click', () => {
+    const t = document.getElementById('terms');
+    t.classList.toggle('checked');
+    t.querySelector('.checkbox').textContent = t.classList.contains('checked') ? '✓' : '';
+  });
+</script>
+
+<script src="../prototype.js?v=interactive-8"></script>
+</body>
+</html>

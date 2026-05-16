@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Suggest a feature — Service2U</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #faf6f1;
+    --bg-warm:   #f3ebe0;
+    --bg-card:   #ffffff;
+    --ink:       #2a1f18;
+    --ink-soft:  #6b594c;
+    --ink-mute:  #9a8979;
+    --terracotta:#c45a3a;
+    --terracotta-deep:#a8472b;
+    --clay:      #e9c9a8;
+    --line:      #e4d8c7;
+    --line-soft: #efe6d6;
+    --green:     #2d6e3e;
+    --green-bg:  #eaf5ed;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter Tight', sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: .03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ─── DEMO BACKGROUND CONTENT ─── */
+  .demo-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 60px 32px;
+    position: relative;
+    z-index: 2;
+  }
+  .demo-head {
+    margin-bottom: 32px;
+  }
+  .demo-eyebrow {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--ink-mute);
+    margin-bottom: 12px;
+  }
+  .demo-head h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 36px;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+  .demo-head p {
+    color: var(--ink-soft);
+    max-width: 540px;
+  }
+
+  /* ─── FLOATING TRIGGER ─── */
+  .fab {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: var(--ink);
+    color: var(--bg);
+    border-radius: 999px;
+    padding: 14px 20px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 10px 30px -8px rgba(42, 31, 24, .3);
+    transition: all .25s ease;
+    z-index: 50;
+  }
+  .fab:hover {
+    background: var(--terracotta);
+    transform: translateY(-2px);
+    box-shadow: 0 16px 40px -10px rgba(196, 90, 58, .4);
+  }
+  .fab svg { color: currentColor; }
+  .fab .pulse {
+    width: 8px; height: 8px;
+    background: var(--terracotta);
+    border-radius: 50%;
+    box-shadow: 0 0 0 0 var(--terracotta);
+    animation: pulse-ring 2s infinite;
+  }
+  .fab:hover .pulse { background: var(--bg); box-shadow: 0 0 0 0 var(--bg); }
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgba(196, 90, 58, .5); }
+    70% { box-shadow: 0 0 0 8px rgba(196, 90, 58, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(196, 90, 58, 0); }
+  }
+
+  /* ─── MODAL OVERLAY ─── */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(42, 31, 24, .35);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 24px;
+    animation: fade-in .25s ease;
+  }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+  .modal {
+    background: var(--bg);
+    border-radius: 24px;
+    width: 100%;
+    max-width: 580px;
+    max-height: calc(100vh - 48px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 40px 100px -20px rgba(42, 31, 24, .35);
+    animation: slide-up .35s cubic-bezier(.2,.7,.2,1);
+  }
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(20px) scale(.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .modal-head {
+    padding: 28px 32px 20px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+  }
+  .modal-head-info { flex: 1; min-width: 0; }
+  .modal-eyebrow {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--terracotta);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .modal-eyebrow .dot {
+    width: 6px; height: 6px;
+    background: var(--terracotta);
+    border-radius: 50%;
+  }
+  .modal h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 28px;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+  .modal h2 em { font-style: italic; color: var(--terracotta); font-weight: 300; }
+  .modal-sub {
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+  .modal-close {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink-soft);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .15s;
+    flex-shrink: 0;
+  }
+  .modal-close:hover { border-color: var(--terracotta); color: var(--terracotta); }
+
+  /* ─── TABS ─── */
+  .modal-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 14px 32px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .modal-tab {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-mute);
+    padding: 10px 14px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all .15s;
+  }
+  .modal-tab:hover { color: var(--ink); }
+  .modal-tab.active {
+    color: var(--ink);
+    border-bottom-color: var(--terracotta);
+  }
+  .modal-tab .count {
+    background: var(--bg-warm);
+    color: var(--ink-soft);
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    margin-left: 6px;
+  }
+
+  /* ─── BODY ─── */
+  .modal-body {
+    padding: 28px 32px;
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  /* ─── FORM ─── */
+  .field { margin-bottom: 20px; }
+  .field-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .field-label .hint {
+    font-size: 12px;
+    color: var(--ink-mute);
+    font-weight: 400;
+  }
+
+  .input-wrap {
+    position: relative;
+  }
+  .input-wrap input,
+  .input-wrap textarea {
+    width: 100%;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+    transition: border-color .15s;
+    line-height: 1.5;
+  }
+  .input-wrap input:focus,
+  .input-wrap textarea:focus { border-color: var(--terracotta); }
+  .input-wrap textarea {
+    min-height: 110px;
+    resize: vertical;
+    font-family: inherit;
+  }
+  .char-count {
+    text-align: right;
+    font-size: 11px;
+    color: var(--ink-mute);
+    margin-top: 6px;
+  }
+
+  /* ─── CATEGORY PILLS ─── */
+  .cat-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .cat-pill {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all .15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cat-pill:hover { border-color: var(--clay); color: var(--ink); }
+  .cat-pill.selected {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  /* ─── BROWSE TAB CONTENT ─── */
+  .browse-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    display: none;
+  }
+  .browse-list.active { display: flex; }
+  .form-content { display: block; }
+  .form-content.hidden { display: none; }
+
+  .browse-item {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    transition: all .15s;
+  }
+  .browse-item:hover { border-color: var(--clay); }
+
+  .upvote {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+    padding: 4px 8px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    cursor: pointer;
+    transition: all .15s;
+    font-family: inherit;
+  }
+  .upvote:hover { border-color: var(--terracotta); }
+  .upvote.voted {
+    background: #fffaf6;
+    border-color: var(--terracotta);
+  }
+  .upvote svg { color: var(--ink-soft); }
+  .upvote.voted svg { color: var(--terracotta); }
+  .upvote-count {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    font-family: 'Fraunces', serif;
+  }
+  .upvote.voted .upvote-count { color: var(--terracotta); }
+
+  .browse-info { flex: 1; min-width: 0; }
+  .browse-title {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+  .browse-desc {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+    line-height: 1.45;
+  }
+  .browse-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--ink-mute);
+  }
+  .browse-cat {
+    background: var(--bg-warm);
+    color: var(--ink-soft);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 500;
+  }
+  .browse-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 500;
+  }
+  .browse-status.planned { color: var(--terracotta); }
+  .browse-status.shipped { color: var(--green); }
+  .browse-status.reviewing { color: #b27a1c; }
+
+  /* ─── FOOTER ─── */
+  .modal-foot {
+    padding: 18px 32px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    background: var(--bg);
+  }
+  .foot-note {
+    font-size: 12px;
+    color: var(--ink-mute);
+    flex: 1;
+    min-width: 0;
+  }
+  .foot-actions { display: flex; gap: 8px; }
+
+  .btn {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 11px 20px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all .25s ease;
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--ink); color: var(--bg); }
+  .btn-primary:hover { background: var(--terracotta); }
+  .btn-ghost { background: transparent; color: var(--ink-soft); }
+  .btn-ghost:hover { color: var(--ink); }
+
+  /* ─── SUCCESS STATE ─── */
+  .success-state {
+    text-align: center;
+    padding: 24px 0;
+    display: none;
+  }
+  .success-state.active { display: block; }
+  .success-icon {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: var(--green-bg);
+    color: var(--green);
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: pop-in .5s cubic-bezier(.2,.9,.4,1.4);
+  }
+  @keyframes pop-in {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .success-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 24px;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+  .success-title em { font-style: italic; color: var(--terracotta); font-weight: 300; }
+  .success-msg {
+    font-size: 14px;
+    color: var(--ink-soft);
+    max-width: 380px;
+    margin: 0 auto 24px;
+    line-height: 1.55;
+  }
+
+  @media (max-width: 600px) {
+    .modal-head, .modal-tabs, .modal-body, .modal-foot { padding-left: 22px; padding-right: 22px; }
+    .modal h2 { font-size: 22px; }
+    .fab span { display: none; }
+    .fab { padding: 14px; }
+  }
+</style>
+<link rel="stylesheet" href="../prototype.css?v=interactive-8">
+</head>
+<body>
+
+<!-- Demo background page content -->
+<div class="demo-page">
+  <div class="demo-head">
+    <div class="demo-eyebrow">Modal preview</div>
+    <h1>Suggest a feature</h1>
+    <p>The floating <strong>"Suggest a feature"</strong> button (bottom right) opens a modal where customers and providers can submit ideas, browse what others have asked for, and upvote suggestions they want next. The button can be dropped into any page.</p>
+  </div>
+</div>
+
+<!-- Floating trigger -->
+<button class="fab" id="fab">
+  <span class="pulse"></span>
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="M12 18v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="m16.24 16.24 2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="m4.93 19.07 2.83-2.83"/><path d="m16.24 7.76 2.83-2.83"/></svg>
+  <span>Suggest a feature</span>
+</button>
+
+<!-- Modal -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+
+    <div class="modal-head">
+      <div class="modal-head-info">
+        <div class="modal-eyebrow"><span class="dot"></span> Help shape Service2U</div>
+        <h2>What should we <em>build next</em>?</h2>
+        <div class="modal-sub">Tell us what would make Service2U better for you. We read every suggestion.</div>
+      </div>
+      <button class="modal-close" id="modalClose">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="modal-tabs">
+      <div class="modal-tab active" data-tab="form">Submit an idea</div>
+      <div class="modal-tab" data-tab="browse">Browse ideas <span class="count">42</span></div>
+    </div>
+
+    <div class="modal-body">
+
+      <!-- FORM CONTENT -->
+      <div class="form-content" id="formContent">
+
+        <div class="field">
+          <div class="field-label">
+            What's the idea?
+            <span class="hint">Required</span>
+          </div>
+          <div class="input-wrap">
+            <input type="text" placeholder="e.g. Save my favourite providers" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            Tell us more
+            <span class="hint">Optional</span>
+          </div>
+          <div class="input-wrap">
+            <textarea placeholder="What problem does this solve? When would you use it?"></textarea>
+          </div>
+          <div class="char-count">0 / 500</div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">Category</div>
+          <div class="cat-pills">
+            <div class="cat-pill" data-cat>🧹 Cleaning</div>
+            <div class="cat-pill selected" data-cat>📅 Scheduling</div>
+            <div class="cat-pill" data-cat>💳 Payments</div>
+            <div class="cat-pill" data-cat>💬 Messaging</div>
+            <div class="cat-pill" data-cat>⭐ Reviews</div>
+            <div class="cat-pill" data-cat>📱 App</div>
+            <div class="cat-pill" data-cat>💡 Other</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            Email (optional)
+            <span class="hint">For follow-ups</span>
+          </div>
+          <div class="input-wrap">
+            <input type="email" placeholder="you@example.com" value="ella@example.co.nz" />
+          </div>
+        </div>
+      </div>
+
+      <!-- BROWSE CONTENT -->
+      <div class="browse-list" id="browseContent">
+
+        <div class="browse-item">
+          <button class="upvote voted">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+            <span class="upvote-count">87</span>
+          </button>
+          <div class="browse-info">
+            <div class="browse-title">Save my favourite providers</div>
+            <div class="browse-desc">Let me bookmark Maia so I can re-book her in one click without going through bidding again.</div>
+            <div class="browse-meta">
+              <span class="browse-cat">📱 App</span>
+              <span class="browse-status planned">● Planned for June</span>
+              <span>· 3 weeks ago</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="browse-item">
+          <button class="upvote">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+            <span class="upvote-count">64</span>
+          </button>
+          <div class="browse-info">
+            <div class="browse-title">Recurring weekly bookings</div>
+            <div class="browse-desc">Set up a clean every Friday at 10am with the same provider, auto-confirmed.</div>
+            <div class="browse-meta">
+              <span class="browse-cat">📅 Scheduling</span>
+              <span class="browse-status reviewing">● Reviewing</span>
+              <span>· 2 weeks ago</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="browse-item">
+          <button class="upvote">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+            <span class="upvote-count">51</span>
+          </button>
+          <div class="browse-info">
+            <div class="browse-title">Add lawn mowing services</div>
+            <div class="browse-desc">Would love to use Service2U for garden maintenance too — currently have to use a different app.</div>
+            <div class="browse-meta">
+              <span class="browse-cat">🧹 Cleaning</span>
+              <span class="browse-status reviewing">● Reviewing</span>
+              <span>· 1 week ago</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="browse-item">
+          <button class="upvote">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+            <span class="upvote-count">38</span>
+          </button>
+          <div class="browse-info">
+            <div class="browse-title">Photo upload when posting a job</div>
+            <div class="browse-desc">Let me attach photos of the property so providers know exactly what they're bidding on.</div>
+            <div class="browse-meta">
+              <span class="browse-cat">📅 Scheduling</span>
+              <span class="browse-status shipped">✓ Shipped</span>
+              <span>· last month</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="browse-item">
+          <button class="upvote">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+            <span class="upvote-count">29</span>
+          </button>
+          <div class="browse-info">
+            <div class="browse-title">Split payment with flatmates</div>
+            <div class="browse-desc">When booking a flat clean, let me invite my flatmates to chip in their share via the app.</div>
+            <div class="browse-meta">
+              <span class="browse-cat">💳 Payments</span>
+              <span>· 5 days ago</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- SUCCESS STATE -->
+      <div class="success-state" id="successState">
+        <div class="success-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="success-title">Thanks for the <em>idea</em>!</div>
+        <div class="success-msg">We've received your suggestion and our team will review it. If it's a good fit, you'll see it appear in the public list — keep an eye out!</div>
+      </div>
+
+    </div>
+
+    <div class="modal-foot" id="modalFoot">
+      <div class="foot-note">Your suggestion is visible to our team and may appear publicly (anonymised).</div>
+      <div class="foot-actions">
+        <button class="btn btn-ghost" id="cancelBtn">Cancel</button>
+        <button class="btn btn-primary" id="submitBtn">
+          Send suggestion
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const overlay = document.getElementById('overlay');
+  const fab = document.getElementById('fab');
+  const closeBtn = document.getElementById('modalClose');
+  const cancelBtn = document.getElementById('cancelBtn');
+  const submitBtn = document.getElementById('submitBtn');
+  const formContent = document.getElementById('formContent');
+  const browseContent = document.getElementById('browseContent');
+  const successState = document.getElementById('successState');
+  const modalFoot = document.getElementById('modalFoot');
+
+  // Open
+  fab.addEventListener('click', () => {
+    overlay.style.display = 'flex';
+    resetModal();
+  });
+
+  // Close
+  function closeModal() {
+    overlay.style.display = 'none';
+  }
+  closeBtn.addEventListener('click', closeModal);
+  cancelBtn.addEventListener('click', closeModal);
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) closeModal();
+  });
+
+  function resetModal() {
+    formContent.classList.remove('hidden');
+    browseContent.classList.remove('active');
+    successState.classList.remove('active');
+    modalFoot.style.display = 'flex';
+    document.querySelector('.modal-tab[data-tab="form"]').classList.add('active');
+    document.querySelector('.modal-tab[data-tab="browse"]').classList.remove('active');
+  }
+
+  // Tabs
+  document.querySelectorAll('.modal-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      successState.classList.remove('active');
+      if (tab.dataset.tab === 'form') {
+        formContent.classList.remove('hidden');
+        browseContent.classList.remove('active');
+        modalFoot.style.display = 'flex';
+        submitBtn.innerHTML = `Send suggestion <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`;
+      } else {
+        formContent.classList.add('hidden');
+        browseContent.classList.add('active');
+        modalFoot.style.display = 'none';
+      }
+    });
+  });
+
+  // Category pills
+  document.querySelectorAll('[data-cat]').forEach(pill => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('[data-cat]').forEach(p => p.classList.remove('selected'));
+      pill.classList.add('selected');
+    });
+  });
+
+  // Char count
+  const textarea = document.querySelector('textarea');
+  const charCount = document.querySelector('.char-count');
+  if (textarea) {
+    textarea.addEventListener('input', () => {
+      charCount.textContent = `${textarea.value.length} / 500`;
+    });
+  }
+
+  // Submit -> success
+  submitBtn.addEventListener('click', () => {
+    formContent.classList.add('hidden');
+    browseContent.classList.remove('active');
+    successState.classList.add('active');
+    submitBtn.innerHTML = 'View other ideas →';
+    submitBtn.onclick = () => {
+      document.querySelector('.modal-tab[data-tab="browse"]').click();
+      submitBtn.onclick = null;
+    };
+  });
+
+  // Upvote toggle
+  document.querySelectorAll('.upvote').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const count = btn.querySelector('.upvote-count');
+      let n = parseInt(count.textContent);
+      if (btn.classList.contains('voted')) {
+        btn.classList.remove('voted');
+        count.textContent = n - 1;
+      } else {
+        btn.classList.add('voted');
+        count.textContent = n + 1;
+      }
+    });
+  });
+</script>
+
+<script src="../prototype.js?v=interactive-8"></script>
+</body>
+</html>

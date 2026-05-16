@@ -1,0 +1,188 @@
+.proto-toolbar {
+  position: fixed;
+  right: 18px;
+  top: 18px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid rgba(42, 31, 24, .14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .9);
+  box-shadow: 0 18px 44px rgba(42, 31, 24, .14);
+  backdrop-filter: blur(16px);
+  color: #2a1f18;
+  font-family: "Inter Tight", system-ui, sans-serif;
+}
+
+.proto-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #e4d8c7;
+  border-radius: 999px;
+  background: #ffffff;
+}
+
+.proto-role button {
+  min-width: 64px;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: #6b594c;
+}
+
+.proto-role button.active {
+  background: #2a1f18;
+  color: #faf6f1;
+}
+
+.proto-toolbar a,
+.proto-toolbar button,
+.proto-toolbar select {
+  height: 34px;
+  border: 1px solid #e4d8c7;
+  border-radius: 999px;
+  background: #faf6f1;
+  color: #2a1f18;
+  font: inherit;
+  font-size: 13px;
+}
+
+.proto-toolbar a,
+.proto-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.proto-toolbar select {
+  max-width: 190px;
+  padding: 0 34px 0 12px;
+}
+
+.proto-toolbar .proto-home {
+  background: #2a1f18;
+  border-color: #2a1f18;
+  color: #faf6f1;
+}
+
+.proto-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  z-index: 10000;
+  transform: translateX(-50%) translateY(12px);
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 12px 16px;
+  border: 1px solid rgba(42, 31, 24, .12);
+  border-radius: 12px;
+  background: #2a1f18;
+  color: #faf6f1;
+  box-shadow: 0 20px 55px rgba(42, 31, 24, .22);
+  font-family: "Inter Tight", system-ui, sans-serif;
+  font-size: 14px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+.proto-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.proto-note {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 10000;
+  width: min(360px, calc(100vw - 32px));
+  border: 1px solid #e4d8c7;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #2a1f18;
+  box-shadow: 0 24px 70px rgba(42, 31, 24, .18);
+  font-family: "Inter Tight", system-ui, sans-serif;
+  overflow: hidden;
+}
+
+.proto-note[hidden] { display: none; }
+
+.proto-note header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid #efe6d6;
+}
+
+.proto-note strong {
+  font-family: "Fraunces", serif;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.proto-note button {
+  border: 0;
+  background: transparent;
+  color: #6b594c;
+  cursor: pointer;
+  font: inherit;
+}
+
+.proto-note textarea {
+  width: 100%;
+  min-height: 150px;
+  resize: vertical;
+  padding: 14px 16px;
+  border: 0;
+  outline: 0;
+  color: #2a1f18;
+  font: inherit;
+  font-size: 14px;
+}
+
+.proto-note footer {
+  padding: 12px 16px;
+  border-top: 1px solid #efe6d6;
+  color: #9a8979;
+  font-size: 12px;
+}
+
+.proto-selected {
+  outline: 2px solid #c45a3a !important;
+  outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .proto-toolbar {
+    left: 10px;
+    right: 10px;
+    top: 10px;
+    border-radius: 14px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .proto-toolbar select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .proto-role {
+    width: 100%;
+  }
+
+  .proto-role button {
+    flex: 1;
+  }
+}

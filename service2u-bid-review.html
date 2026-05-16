@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Review bids — Service2U</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #faf6f1;
+    --bg-warm:   #f3ebe0;
+    --bg-card:   #ffffff;
+    --ink:       #2a1f18;
+    --ink-soft:  #6b594c;
+    --ink-mute:  #9a8979;
+    --terracotta:#c45a3a;
+    --terracotta-deep:#a8472b;
+    --clay:      #e9c9a8;
+    --line:      #e4d8c7;
+    --line-soft: #efe6d6;
+    --green:     #2d6e3e;
+    --green-bg:  #eaf5ed;
+    --amber:     #b27a1c;
+    --amber-bg:  #faefd6;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter Tight', sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: .03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ─── TOP BAR ─── */
+  .topbar {
+    border-bottom: 1px solid var(--line);
+    padding: 18px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .top-left { display: flex; align-items: center; gap: 24px; }
+  .logo {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .logo-mark {
+    width: 20px; height: 20px;
+    background: var(--terracotta);
+    border-radius: 50%;
+    position: relative;
+  }
+  .logo-mark::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    background: var(--bg);
+    border-radius: 50%;
+  }
+  .breadcrumb {
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .breadcrumb a { color: inherit; text-decoration: none; }
+  .breadcrumb a:hover { color: var(--terracotta); }
+  .breadcrumb .sep { margin: 0 10px; color: var(--ink-mute); }
+  .breadcrumb .current { color: var(--ink); font-weight: 500; }
+
+  .container {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 40px 32px 80px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ─── PAGE HEAD ─── */
+  .page-head {
+    margin-bottom: 32px;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--terracotta);
+    background: #fff5ee;
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 500;
+  }
+  .eyebrow .dot {
+    width: 6px; height: 6px;
+    background: var(--terracotta);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: clamp(32px, 4.5vw, 48px);
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+    margin-bottom: 16px;
+  }
+  h1 em { font-style: italic; color: var(--terracotta); font-weight: 300; }
+
+  .job-summary {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+  .job-summary .item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .job-summary strong { color: var(--ink); font-weight: 500; }
+
+  /* ─── SORT BAR ─── */
+  .sort-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .sort-pills {
+    display: flex;
+    gap: 6px;
+  }
+  .sort-pill {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--ink-soft);
+    transition: all .15s;
+  }
+  .sort-pill:hover { color: var(--ink); }
+  .sort-pill.active {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .sort-meta {
+    font-size: 13px;
+    color: var(--ink-mute);
+  }
+
+  /* ─── BIDS GRID ─── */
+  .bids {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .bid-card {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 28px;
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    gap: 24px;
+    align-items: center;
+    transition: all .25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .bid-card:hover {
+    border-color: var(--clay);
+    transform: translateY(-2px);
+    box-shadow: 0 20px 40px -20px rgba(168, 71, 43, .12);
+  }
+  .bid-card.recommended {
+    border-color: var(--terracotta);
+    background: linear-gradient(180deg, #fffaf6 0%, var(--bg-card) 60%);
+  }
+  .bid-card.recommended::before {
+    content: "Best match";
+    position: absolute;
+    top: 0;
+    right: 28px;
+    background: var(--terracotta);
+    color: white;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 0 0 8px 8px;
+  }
+
+  .avatar-lg {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    color: white;
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .av-1 { background: #c45a3a; }
+  .av-2 { background: #6b8e7f; }
+  .av-3 { background: #b8945c; }
+  .verified {
+    position: absolute;
+    bottom: -2px; right: -2px;
+    width: 22px; height: 22px;
+    background: var(--green);
+    color: white;
+    border: 2px solid var(--bg-card);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+  }
+
+  .bid-info { min-width: 0; }
+  .bid-name {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 22px;
+    letter-spacing: -0.01em;
+    margin-bottom: 4px;
+  }
+  .bid-rating {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 12px;
+  }
+  .stars { color: #d4a256; letter-spacing: 1.5px; font-size: 14px; }
+
+  .bid-message {
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.55;
+    max-width: 420px;
+  }
+  .bid-tags {
+    display: flex;
+    gap: 6px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    font-size: 11px;
+    background: var(--bg-warm);
+    color: var(--ink-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .tag.eta {
+    background: var(--green-bg);
+    color: var(--green);
+    font-weight: 500;
+  }
+
+  .bid-price-block { text-align: right; }
+  .price-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-mute);
+    margin-bottom: 4px;
+  }
+  .bid-price {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 38px;
+    letter-spacing: -0.025em;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .bid-saving {
+    font-size: 12px;
+    color: var(--green);
+    margin-top: 6px;
+    font-weight: 500;
+  }
+
+  .bid-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .btn {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 12px 22px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all .25s ease;
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--ink); color: var(--bg); }
+  .btn-primary:hover { background: var(--terracotta); transform: translateY(-1px); }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+  }
+  .btn-outline:hover {
+    border-color: var(--terracotta);
+    color: var(--terracotta);
+  }
+  .btn-sm { padding: 9px 16px; font-size: 13px; }
+
+  /* ─── COMPARE STRIP ─── */
+  .compare-strip {
+    background: var(--ink);
+    color: var(--bg);
+    border-radius: 20px;
+    padding: 28px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 32px;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .compare-info {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    letter-spacing: -0.01em;
+    font-weight: 400;
+  }
+  .compare-info em { font-style: italic; color: var(--clay); font-weight: 300; }
+  .compare-meta {
+    font-size: 13px;
+    color: rgba(250, 246, 241, .65);
+    margin-top: 6px;
+    font-family: 'Inter Tight', sans-serif;
+  }
+  .compare-actions {
+    display: flex;
+    gap: 10px;
+  }
+  .btn-light {
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .btn-light:hover { background: var(--terracotta); color: var(--bg); }
+  .btn-dark-ghost {
+    background: transparent;
+    color: var(--bg);
+    border: 1px solid rgba(250, 246, 241, .25);
+  }
+  .btn-dark-ghost:hover { border-color: var(--bg); }
+
+  /* ─── REVEAL ─── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    animation: reveal .7s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+  .delay-1 { animation-delay: .05s; }
+  .delay-2 { animation-delay: .12s; }
+  .delay-3 { animation-delay: .19s; }
+  .delay-4 { animation-delay: .26s; }
+  @keyframes reveal { to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 920px) {
+    .bid-card {
+      grid-template-columns: auto 1fr;
+      gap: 16px;
+    }
+    .bid-price-block, .bid-actions {
+      grid-column: 1 / -1;
+    }
+    .bid-actions { flex-direction: row; }
+    .bid-price-block { text-align: left; padding-top: 16px; border-top: 1px solid var(--line-soft); }
+    .bid-card.recommended::before { right: 16px; }
+  }
+  @media (max-width: 560px) {
+    .container { padding: 24px 20px 60px; }
+    .topbar { padding: 14px 20px; }
+    .breadcrumb { display: none; }
+    .bid-card { padding: 22px; }
+    .bid-name { font-size: 18px; }
+    .bid-price { font-size: 30px; }
+    .compare-strip { padding: 22px; }
+    .sort-bar { flex-direction: column; align-items: stretch; gap: 12px; }
+  }
+</style>
+<link rel="stylesheet" href="../prototype.css?v=interactive-8">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="top-left">
+    <a href="#" class="logo">
+      <span class="logo-mark"></span>
+      <span>Service2U</span>
+    </a>
+    <div class="breadcrumb">
+      <a href="#">Dashboard</a>
+      <span class="sep">›</span>
+      <a href="#">My jobs</a>
+      <span class="sep">›</span>
+      <span class="current">Review bids</span>
+    </div>
+  </div>
+  <a href="#" class="btn btn-outline btn-sm">← Back to dashboard</a>
+</div>
+
+<div class="container">
+
+  <div class="page-head reveal">
+    <div class="eyebrow"><span class="dot"></span> 3 bids received · 2 more expected</div>
+    <h1>Choose your <em>provider</em>.</h1>
+    <div class="job-summary">
+      <div class="item">📍 <strong>12 Vermont St, Ponsonby</strong></div>
+      <div class="item">🧹 <strong>Deep clean</strong></div>
+      <div class="item">🛏 <strong>3 bed · 2 bath · 120m²</strong></div>
+      <div class="item">⏱ <strong>Within 3 days</strong></div>
+    </div>
+  </div>
+
+  <div class="sort-bar reveal delay-1">
+    <div class="sort-pills">
+      <div class="sort-pill active">Recommended</div>
+      <div class="sort-pill">Lowest price</div>
+      <div class="sort-pill">Soonest ETA</div>
+      <div class="sort-pill">Top rated</div>
+    </div>
+    <div class="sort-meta">Showing 3 of 3 bids</div>
+  </div>
+
+  <div class="bids">
+
+    <!-- Best match -->
+    <div class="bid-card recommended reveal delay-1">
+      <div class="avatar-lg av-1">
+        M
+        <span class="verified">✓</span>
+      </div>
+      <div class="bid-info">
+        <div class="bid-name">Maia's Cleaning Co.</div>
+        <div class="bid-rating">
+          <span class="stars">★★★★★</span>
+          <span><strong style="color: var(--ink);">4.9</strong> · 148 reviews · 3 yrs on Service2U</span>
+        </div>
+        <p class="bid-message">"Hi Ella! I can do this clean tomorrow morning at 10am. I'll bring eco-friendly products and have you sparkling in 4 hours. Looking forward to it!"</p>
+        <div class="bid-tags">
+          <span class="tag eta">Available tomorrow</span>
+          <span class="tag">Eco products</span>
+          <span class="tag">Insured</span>
+          <span class="tag">3 prior jobs with you</span>
+        </div>
+      </div>
+      <div class="bid-price-block">
+        <div class="price-label">Bid</div>
+        <div class="bid-price">$148</div>
+        <div class="bid-saving">$22 below average</div>
+      </div>
+      <div class="bid-actions">
+        <a href="#" class="btn btn-primary">Choose Maia →</a>
+        <a href="#" class="btn btn-outline btn-sm">Message</a>
+      </div>
+    </div>
+
+    <!-- Cheapest -->
+    <div class="bid-card reveal delay-2">
+      <div class="avatar-lg av-2">
+        S
+        <span class="verified">✓</span>
+      </div>
+      <div class="bid-info">
+        <div class="bid-name">Sparkle Auckland</div>
+        <div class="bid-rating">
+          <span class="stars">★★★★★</span>
+          <span><strong style="color: var(--ink);">4.8</strong> · 92 reviews · 2 yrs on Service2U</span>
+        </div>
+        <p class="bid-message">"Kia ora! Available Friday afternoon. Team of two, full insurance, all supplies included. Happy to do oven and inside windows as part of the price."</p>
+        <div class="bid-tags">
+          <span class="tag eta">Friday, 2pm</span>
+          <span class="tag">Team of 2</span>
+          <span class="tag">Supplies included</span>
+        </div>
+      </div>
+      <div class="bid-price-block">
+        <div class="price-label">Bid</div>
+        <div class="bid-price">$135</div>
+        <div class="bid-saving">Lowest price</div>
+      </div>
+      <div class="bid-actions">
+        <a href="#" class="btn btn-primary">Choose Sparkle →</a>
+        <a href="#" class="btn btn-outline btn-sm">Message</a>
+      </div>
+    </div>
+
+    <!-- Premium -->
+    <div class="bid-card reveal delay-3">
+      <div class="avatar-lg av-3">
+        T
+        <span class="verified">✓</span>
+      </div>
+      <div class="bid-info">
+        <div class="bid-name">Tidy Bros</div>
+        <div class="bid-rating">
+          <span class="stars">★★★★☆</span>
+          <span><strong style="color: var(--ink);">4.6</strong> · 64 reviews · 1 yr on Service2U</span>
+        </div>
+        <p class="bid-message">"Hello! We can fit you in this afternoon if needed — same-day premium service. Includes deep oven clean, fridge, and a free balcony tidy as a bonus."</p>
+        <div class="bid-tags">
+          <span class="tag eta">Today, 4pm</span>
+          <span class="tag">Same-day</span>
+          <span class="tag">Bonus extras</span>
+        </div>
+      </div>
+      <div class="bid-price-block">
+        <div class="price-label">Bid</div>
+        <div class="bid-price">$162</div>
+        <div class="bid-saving" style="color: var(--ink-mute);">Premium</div>
+      </div>
+      <div class="bid-actions">
+        <a href="#" class="btn btn-primary">Choose Tidy Bros →</a>
+        <a href="#" class="btn btn-outline btn-sm">Message</a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Compare strip -->
+  <div class="compare-strip reveal delay-3">
+    <div>
+      <div class="compare-info">Not sure? <em>Compare them side-by-side.</em></div>
+      <div class="compare-meta">See pricing, reviews, availability and what's included — all in one view.</div>
+    </div>
+    <div class="compare-actions">
+      <a href="#" class="btn btn-dark-ghost">Wait for more bids</a>
+      <a href="#" class="btn btn-light">Compare all 3 →</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // sort pill toggle
+  document.querySelectorAll('.sort-pill').forEach(p => {
+    p.addEventListener('click', () => {
+      document.querySelectorAll('.sort-pill').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+    });
+  });
+</script>
+
+<script src="../prototype.js?v=interactive-8"></script>
+</body>
+</html>

@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Smart match — Service2U</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #faf6f1;
+    --bg-warm:   #f3ebe0;
+    --bg-card:   #ffffff;
+    --ink:       #2a1f18;
+    --ink-soft:  #6b594c;
+    --ink-mute:  #9a8979;
+    --terracotta:#c45a3a;
+    --terracotta-deep:#a8472b;
+    --clay:      #e9c9a8;
+    --line:      #e4d8c7;
+    --line-soft: #efe6d6;
+    --green:     #2d6e3e;
+    --green-bg:  #eaf5ed;
+    --blue:      #3a4ca8;
+    --blue-bg:   #eef0fa;
+    --purple:    #6b3a8e;
+    --purple-bg: #f1ecf6;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter Tight', sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: .03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ─── TOP BAR ─── */
+  .topbar {
+    border-bottom: 1px solid var(--line);
+    padding: 18px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .top-left { display: flex; align-items: center; gap: 24px; }
+  .logo {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .logo-mark {
+    width: 20px; height: 20px;
+    background: var(--terracotta);
+    border-radius: 50%;
+    position: relative;
+  }
+  .logo-mark::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    background: var(--bg);
+    border-radius: 50%;
+  }
+  .breadcrumb {
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .breadcrumb a { color: inherit; text-decoration: none; }
+  .breadcrumb a:hover { color: var(--terracotta); }
+  .breadcrumb .sep { margin: 0 10px; color: var(--ink-mute); }
+  .breadcrumb .current { color: var(--ink); font-weight: 500; }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 48px 32px 80px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ─── PAGE HEAD ─── */
+  .page-head { margin-bottom: 36px; }
+  .ai-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--purple);
+    background: var(--purple-bg);
+    padding: 6px 14px 6px 8px;
+    border-radius: 999px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 500;
+  }
+  .ai-eyebrow .ai-icon {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--purple);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    font-family: 'Fraunces', serif;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: clamp(32px, 4.5vw, 48px);
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+    margin-bottom: 16px;
+  }
+  h1 em { font-style: italic; color: var(--terracotta); font-weight: 300; }
+
+  .lede {
+    font-size: 17px;
+    color: var(--ink-soft);
+    max-width: 560px;
+    line-height: 1.55;
+  }
+
+  /* ─── REASONING BAR ─── */
+  .reasoning {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+  }
+  .reasoning-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: var(--purple-bg);
+    color: var(--purple);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .reasoning-body { flex: 1; }
+  .reasoning-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 15px;
+    letter-spacing: -0.005em;
+    margin-bottom: 12px;
+  }
+  .reasoning-factors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .factor {
+    background: var(--bg-warm);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: var(--ink-soft);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .factor .check {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--green);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    flex-shrink: 0;
+  }
+
+  /* ─── PROVIDER ROW ─── */
+  .context-card {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 36px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .context-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--terracotta);
+    color: white;
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .context-info { flex: 1; min-width: 0; }
+  .context-name {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 15px;
+    margin-bottom: 2px;
+  }
+  .context-meta { font-size: 12px; color: var(--ink-soft); }
+  .stars { color: #d4a256; letter-spacing: 1px; }
+  .context-job {
+    text-align: right;
+    font-size: 12px;
+    color: var(--ink-mute);
+  }
+  .context-job strong {
+    color: var(--ink);
+    font-weight: 500;
+    display: block;
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+
+  /* ─── SECTION HEAD ─── */
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 22px;
+    letter-spacing: -0.015em;
+    margin-bottom: 8px;
+  }
+  .section-sub {
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin-bottom: 22px;
+  }
+
+  /* ─── SLOTS ─── */
+  .slots {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 36px;
+  }
+  .slot {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 24px;
+    cursor: pointer;
+    transition: all .25s;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .slot:hover {
+    border-color: var(--clay);
+    transform: translateY(-2px);
+    box-shadow: 0 20px 40px -20px rgba(168, 71, 43, .12);
+  }
+  .slot.recommended {
+    border-color: var(--terracotta);
+    background: linear-gradient(180deg, #fffaf6 0%, var(--bg-card) 60%);
+  }
+  .slot.selected {
+    border-color: var(--terracotta);
+    box-shadow: 0 0 0 3px rgba(196, 90, 58, .15);
+  }
+  .slot-ribbon {
+    position: absolute;
+    top: 0;
+    right: 24px;
+    background: var(--terracotta);
+    color: white;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 0 0 8px 8px;
+  }
+  .slot-day {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--ink-mute);
+    margin-bottom: 8px;
+  }
+  .slot.recommended .slot-day { color: var(--terracotta); }
+
+  .slot-time {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 32px;
+    letter-spacing: -0.025em;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .slot-time em { font-style: italic; color: var(--terracotta); font-weight: 300; }
+  .slot-date {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 18px;
+  }
+
+  .slot-score {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .score-bar {
+    flex: 1;
+    height: 6px;
+    background: var(--bg-warm);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .score-fill {
+    height: 100%;
+    background: var(--terracotta);
+    border-radius: 999px;
+  }
+  .score-value {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+
+  .slot-reasons {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+    flex: 1;
+  }
+  .slot-reason {
+    font-size: 12px;
+    color: var(--ink-soft);
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    line-height: 1.45;
+  }
+  .slot-reason .icon {
+    color: var(--green);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .slot-reason .icon.warn { color: var(--ink-mute); }
+
+  .slot-cta {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 10px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .15s;
+    width: 100%;
+    font-family: inherit;
+  }
+  .slot:hover .slot-cta { border-color: var(--terracotta); color: var(--terracotta); }
+  .slot.selected .slot-cta {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  .slot.selected .slot-cta::after { content: " ✓"; }
+
+  /* ─── ALTERNATIVES ─── */
+  .alt-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: transparent;
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    padding: 14px;
+    width: 100%;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 28px;
+    transition: all .15s;
+  }
+  .alt-toggle:hover {
+    border-color: var(--terracotta);
+    color: var(--terracotta);
+    border-style: solid;
+  }
+
+  /* ─── CALENDAR PREVIEW ─── */
+  .preview {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 28px;
+  }
+  .preview-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .preview-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 16px;
+    letter-spacing: -0.005em;
+  }
+  .preview-tag {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-mute);
+    font-family: 'Inter Tight', sans-serif;
+  }
+
+  /* mini-calendar of provider's day */
+  .day-strip {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 0;
+    border-top: 1px solid var(--line-soft);
+  }
+  .day-row {
+    display: contents;
+  }
+  .day-row .hour {
+    padding: 8px 0;
+    font-size: 11px;
+    color: var(--ink-mute);
+    border-bottom: 1px solid var(--line-soft);
+    text-align: right;
+    padding-right: 12px;
+    font-family: 'Inter Tight', sans-serif;
+  }
+  .day-row .slot-bar {
+    border-bottom: 1px solid var(--line-soft);
+    border-left: 1px solid var(--line-soft);
+    position: relative;
+    min-height: 36px;
+  }
+  .booked {
+    position: absolute;
+    left: 4px; right: 4px;
+    background: var(--bg-warm);
+    border-left: 2px solid var(--ink-mute);
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 11px;
+    color: var(--ink-soft);
+    line-height: 1.3;
+  }
+  .your-slot {
+    position: absolute;
+    left: 4px; right: 4px;
+    background: linear-gradient(180deg, #fff5ee 0%, #ffeadf 100%);
+    border: 1px solid var(--terracotta);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 11px;
+    color: var(--terracotta);
+    font-weight: 500;
+    line-height: 1.3;
+    box-shadow: 0 4px 10px -2px rgba(196, 90, 58, .2);
+  }
+  .your-slot strong {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    display: block;
+    margin-bottom: 1px;
+  }
+  .travel-buffer {
+    position: absolute;
+    left: 4px; right: 4px;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 4px,
+      rgba(154, 137, 121, .12) 4px,
+      rgba(154, 137, 121, .12) 8px
+    );
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-size: 10px;
+    color: var(--ink-mute);
+    font-style: italic;
+  }
+
+  /* ─── BOTTOM ACTIONS ─── */
+  .bottom-bar {
+    background: var(--ink);
+    color: var(--bg);
+    border-radius: 18px;
+    padding: 24px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .bottom-info {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    letter-spacing: -0.005em;
+    font-weight: 400;
+  }
+  .bottom-info em { font-style: italic; color: var(--clay); font-weight: 300; }
+  .bottom-meta {
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 13px;
+    color: rgba(250, 246, 241, .65);
+    margin-top: 4px;
+  }
+  .bottom-actions { display: flex; gap: 10px; }
+
+  .btn {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 12px 22px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all .25s ease;
+  }
+  .btn-light { background: var(--bg); color: var(--ink); }
+  .btn-light:hover { background: var(--terracotta); color: var(--bg); }
+  .btn-dark-ghost {
+    background: transparent;
+    color: var(--bg);
+    border-color: rgba(250, 246, 241, .25);
+  }
+  .btn-dark-ghost:hover { border-color: var(--bg); }
+  .btn-outline {
+    background: transparent;
+    border-color: var(--line);
+    color: var(--ink-soft);
+  }
+  .btn-outline:hover { border-color: var(--terracotta); color: var(--terracotta); }
+  .btn-sm { padding: 8px 14px; font-size: 13px; }
+
+  /* ─── REVEAL ─── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    animation: reveal .7s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+  .delay-1 { animation-delay: .05s; }
+  .delay-2 { animation-delay: .12s; }
+  .delay-3 { animation-delay: .19s; }
+  .delay-4 { animation-delay: .26s; }
+  @keyframes reveal { to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 880px) {
+    .slots { grid-template-columns: 1fr; }
+    .slot.recommended .slot-ribbon { right: 16px; }
+    .container { padding: 32px 20px 60px; }
+    .topbar { padding: 14px 20px; }
+    .breadcrumb { display: none; }
+    .context-card { flex-wrap: wrap; }
+    .context-job { text-align: left; width: 100%; padding-top: 8px; border-top: 1px solid var(--line-soft); }
+  }
+</style>
+<link rel="stylesheet" href="../prototype.css?v=interactive-8">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="top-left">
+    <a href="#" class="logo">
+      <span class="logo-mark"></span>
+      <span>Service2U</span>
+    </a>
+    <div class="breadcrumb">
+      <a href="#">Dashboard</a>
+      <span class="sep">›</span>
+      <a href="#">Review bids</a>
+      <span class="sep">›</span>
+      <span class="current">Smart match</span>
+    </div>
+  </div>
+  <a href="#" class="btn btn-outline btn-sm">← Back</a>
+</div>
+
+<div class="container">
+
+  <div class="page-head reveal">
+    <div class="ai-eyebrow">
+      <div class="ai-icon">✦</div>
+      Smart match · powered by AI
+    </div>
+    <h1>We found <em>three perfect times</em> for your clean.</h1>
+    <p class="lede">Based on your preferences and Maia's real-time availability, here are the slots most likely to work for both of you. Pick one and we'll lock it in.</p>
+  </div>
+
+  <!-- AI reasoning bar -->
+  <div class="reasoning reveal delay-1">
+    <div class="reasoning-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+    </div>
+    <div class="reasoning-body">
+      <div class="reasoning-title">How we picked these</div>
+      <div class="reasoning-factors">
+        <div class="factor"><span class="check">✓</span> Your preference: weekday mornings</div>
+        <div class="factor"><span class="check">✓</span> Maia's open slots in next 3 days</div>
+        <div class="factor"><span class="check">✓</span> Travel time from her other jobs</div>
+        <div class="factor"><span class="check">✓</span> Buffer for deep clean (4hr)</div>
+        <div class="factor"><span class="check">✓</span> Ponsonby traffic patterns</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Context: provider + job -->
+  <div class="context-card reveal delay-1">
+    <div class="context-avatar">M</div>
+    <div class="context-info">
+      <div class="context-name">Maia's Cleaning Co.</div>
+      <div class="context-meta">
+        <span class="stars">★★★★★</span> 4.9 · Responds in ~10 min
+      </div>
+    </div>
+    <div class="context-job">
+      <strong>Deep clean · 3-bed</strong>
+      12 Vermont St · 4hr est · $148
+    </div>
+  </div>
+
+  <!-- Slots -->
+  <div class="slots">
+
+    <!-- Recommended slot -->
+    <div class="slot recommended selected" data-slot>
+      <span class="slot-ribbon">Best match</span>
+      <div class="slot-day">Tomorrow</div>
+      <div class="slot-time"><em>10:00</em> AM</div>
+      <div class="slot-date">Friday, 9 May</div>
+
+      <div class="slot-score">
+        <div class="score-bar"><div class="score-fill" style="width: 96%;"></div></div>
+        <div class="score-value">96%</div>
+      </div>
+
+      <div class="slot-reasons">
+        <div class="slot-reason">
+          <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Matches your morning preference
+        </div>
+        <div class="slot-reason">
+          <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Maia is just 1.4 km from prior job
+        </div>
+        <div class="slot-reason">
+          <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Full 4hr block available
+        </div>
+        <div class="slot-reason">
+          <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Light traffic forecast
+        </div>
+      </div>
+
+      <button class="slot-cta">Choose this slot</button>
+    </div>
+
+    <!-- Slot 2 -->
+    <div class="slot" data-slot>
+      <div class="slot-day">Saturday</div>
+      <div class="slot-time"><em>2:00</em> PM</div>
+      <div class="slot-date">10 May · weekend</div>
+
+      <div class="slot-score">
+        <div class="score-bar"><div class="score-fill" style="width: 84%;"></div></div>
+        <div class="score-value">84%</div>
+      </div>
+
+      <div class="slot-reasons">
+        <div class="slot-reason">
+          <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Weekend, more flexible for you
+        </div>
+        <div class="slot-reason">
+          <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Maia's first job of the day
+        </div>
+        <div class="slot-reason">
+          <svg class="icon warn" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Afternoon (you prefer mornings)
+        </div>
+      </div>
+
+      <button class="slot-cta">Choose this slot</button>
+    </div>
+
+    <!-- Slot 3 -->
+    <div class="slot" data-slot>
+      <div class="slot-day">Monday</div>
+      <div class="slot-time"><em>8:00</em> AM</div>
+      <div class="slot-date">12 May · early</div>
+
+      <div class="slot-score">
+        <div class="score-bar"><div class="score-fill" style="width: 78%;"></div></div>
+        <div class="score-value">78%</div>
+      </div>
+
+      <div class="slot-reasons">
+        <div class="slot-reason">
+          <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Earliest morning slot
+        </div>
+        <div class="slot-reason">
+          <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Maia available all morning
+        </div>
+        <div class="slot-reason">
+          <svg class="icon warn" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          4 days away (later than ideal)
+        </div>
+      </div>
+
+      <button class="slot-cta">Choose this slot</button>
+    </div>
+
+  </div>
+
+  <button class="alt-toggle reveal delay-2">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    Show 4 more available times
+  </button>
+
+  <!-- Calendar preview of selected slot -->
+  <div class="preview reveal delay-3">
+    <div class="preview-head">
+      <div class="preview-title">Maia's day · Friday, 9 May</div>
+      <div class="preview-tag">Live availability</div>
+    </div>
+
+    <div class="day-strip">
+      <div class="day-row">
+        <div class="hour">8 AM</div>
+        <div class="slot-bar"></div>
+      </div>
+      <div class="day-row">
+        <div class="hour">9 AM</div>
+        <div class="slot-bar">
+          <div class="travel-buffer" style="top: 8px; height: 22px;">↗ Travel · Grey Lynn → Ponsonby</div>
+        </div>
+      </div>
+      <div class="day-row">
+        <div class="hour">10 AM</div>
+        <div class="slot-bar">
+          <div class="your-slot" style="top: 4px; height: 138px;">
+            <strong>Your clean</strong>
+            10:00 AM – 2:00 PM
+          </div>
+        </div>
+      </div>
+      <div class="day-row">
+        <div class="hour">11 AM</div>
+        <div class="slot-bar"></div>
+      </div>
+      <div class="day-row">
+        <div class="hour">12 PM</div>
+        <div class="slot-bar"></div>
+      </div>
+      <div class="day-row">
+        <div class="hour">1 PM</div>
+        <div class="slot-bar"></div>
+      </div>
+      <div class="day-row">
+        <div class="hour">2 PM</div>
+        <div class="slot-bar">
+          <div class="travel-buffer" style="top: 4px; height: 22px;">↗ Travel · Ponsonby → Parnell</div>
+        </div>
+      </div>
+      <div class="day-row">
+        <div class="hour">3 PM</div>
+        <div class="slot-bar">
+          <div class="booked" style="top: 8px; height: 60px;">
+            James K. · Standard clean<br/>3 — 5 PM · Parnell
+          </div>
+        </div>
+      </div>
+      <div class="day-row">
+        <div class="hour">4 PM</div>
+        <div class="slot-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom action bar -->
+  <div class="bottom-bar reveal delay-4">
+    <div>
+      <div class="bottom-info">Tomorrow at <em>10:00 AM</em> selected</div>
+      <div class="bottom-meta">Maia will be notified instantly · deposit charged on confirm</div>
+    </div>
+    <div class="bottom-actions">
+      <a href="#" class="btn btn-dark-ghost">Pick manually</a>
+      <a href="#" class="btn btn-light">Continue to payment →</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  document.querySelectorAll('[data-slot]').forEach(slot => {
+    slot.addEventListener('click', (e) => {
+      // ignore if clicking on the inner button only — let it bubble
+      document.querySelectorAll('[data-slot]').forEach(s => s.classList.remove('selected'));
+      slot.classList.add('selected');
+
+      // update bottom-bar text
+      const day = slot.querySelector('.slot-day').textContent;
+      const time = slot.querySelector('.slot-time').textContent.trim();
+      document.querySelector('.bottom-info').innerHTML = `${day} at <em>${time}</em> selected`;
+    });
+  });
+</script>
+
+<script src="../prototype.js?v=interactive-8"></script>
+</body>
+</html>

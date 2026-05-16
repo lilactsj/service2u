@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Provider Dashboard — Service2U</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #faf6f1;
+    --bg-warm:   #f3ebe0;
+    --bg-card:   #ffffff;
+    --ink:       #2a1f18;
+    --ink-soft:  #6b594c;
+    --ink-mute:  #9a8979;
+    --terracotta:#c45a3a;
+    --terracotta-deep:#a8472b;
+    --clay:      #e9c9a8;
+    --line:      #e4d8c7;
+    --line-soft: #efe6d6;
+    --green:     #2d6e3e;
+    --green-bg:  #eaf5ed;
+    --amber:     #b27a1c;
+    --amber-bg:  #faefd6;
+    --red:       #b54530;
+    --red-bg:    #fbe9e4;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter Tight', sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: .03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ─── SIDEBAR ─── */
+  aside {
+    width: 240px;
+    background: var(--bg);
+    border-right: 1px solid var(--line);
+    padding: 28px 20px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+  }
+  .logo {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 8px;
+    margin-bottom: 8px;
+  }
+  .logo-mark {
+    width: 20px; height: 20px;
+    background: var(--terracotta);
+    border-radius: 50%;
+    position: relative;
+  }
+  .logo-mark::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    background: var(--bg);
+    border-radius: 50%;
+  }
+  .logo-tag {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--terracotta);
+    padding: 0 12px;
+    margin-bottom: 32px;
+  }
+
+  .nav-section { margin-bottom: 28px; }
+  .nav-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-mute);
+    padding: 0 12px;
+    margin-bottom: 10px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-size: 14px;
+    margin-bottom: 2px;
+    transition: all .15s;
+  }
+  .nav-item:hover { background: var(--bg-warm); color: var(--ink); }
+  .nav-item.active {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .nav-item .count {
+    margin-left: auto;
+    background: var(--terracotta);
+    color: white;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: 500;
+  }
+
+  .sidebar-foot {
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+
+  /* Status switcher */
+  .status-switch {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+  .status-switch-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-mute);
+    margin-bottom: 10px;
+  }
+  .status-pills {
+    display: flex;
+    gap: 4px;
+  }
+  .status-pill {
+    flex: 1;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 6px 4px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .15s;
+    color: var(--ink-mute);
+    border: 1px solid transparent;
+  }
+  .status-pill:hover { background: var(--bg-warm); }
+  .status-pill.active {
+    background: var(--green-bg);
+    color: var(--green);
+    border-color: rgba(45, 110, 62, .2);
+  }
+  .status-pill.busy.active { background: var(--amber-bg); color: var(--amber); border-color: rgba(178, 122, 28, .2); }
+  .status-pill.off.active { background: var(--bg-warm); color: var(--ink-soft); border-color: var(--line); }
+
+  .user-chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .user-chip:hover { background: var(--bg-warm); }
+  .user-chip .avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--terracotta);
+    color: white;
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    position: relative;
+  }
+  .user-chip .avatar::after {
+    content: "";
+    position: absolute;
+    bottom: -1px; right: -1px;
+    width: 10px; height: 10px;
+    background: var(--green);
+    border: 2px solid var(--bg);
+    border-radius: 50%;
+  }
+  .user-chip .info { flex: 1; min-width: 0; }
+  .user-chip .name { font-size: 13px; font-weight: 500; color: var(--ink); }
+  .user-chip .email { font-size: 11px; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ─── MAIN ─── */
+  main {
+    flex: 1;
+    padding: 36px 48px 80px;
+    position: relative;
+    z-index: 2;
+    max-width: calc(100vw - 240px);
+  }
+
+  .page-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 40px;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .greeting-eyebrow {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .greeting-eyebrow .dot {
+    width: 6px; height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .3; }
+  }
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: clamp(32px, 4vw, 44px);
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+  }
+  h1 em { font-style: italic; color: var(--terracotta); font-weight: 300; }
+
+  .btn {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 12px 22px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all .25s ease;
+  }
+  .btn-primary { background: var(--ink); color: var(--bg); }
+  .btn-primary:hover { background: var(--terracotta); transform: translateY(-1px); }
+  .btn-ghost { background: transparent; color: var(--ink); }
+  .btn-ghost:hover { background: var(--bg-warm); }
+  .btn-sm { padding: 8px 14px; font-size: 13px; }
+
+  /* ─── STATS ─── */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .stat {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px 24px;
+    transition: border-color .2s;
+  }
+  .stat:hover { border-color: var(--clay); }
+  .stat-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-mute);
+    margin-bottom: 12px;
+  }
+  .stat-value {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 36px;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .stat-meta {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 8px;
+  }
+  .stat-meta .up { color: var(--green); }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 20px;
+    gap: 16px;
+  }
+  h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 22px;
+    letter-spacing: -0.015em;
+  }
+  .section-link {
+    font-size: 13px;
+    color: var(--ink-soft);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .section-link:hover { color: var(--terracotta); border-color: var(--terracotta); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 28px;
+    margin-bottom: 40px;
+  }
+
+  /* ─── JOB FEED ─── */
+  .feed-controls {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .filter-pill {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--ink-soft);
+    transition: all .15s;
+  }
+  .filter-pill:hover { border-color: var(--clay); }
+  .filter-pill.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  .job-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .feed-card {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px;
+    transition: all .2s;
+    position: relative;
+  }
+  .feed-card:hover {
+    border-color: var(--terracotta);
+    transform: translateY(-1px);
+  }
+  .feed-card.urgent {
+    border-left: 3px solid var(--terracotta);
+  }
+  .feed-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 14px;
+    gap: 16px;
+  }
+  .feed-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    margin-bottom: 4px;
+  }
+  .feed-sub {
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .feed-tags {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    font-size: 11px;
+    background: var(--bg-warm);
+    color: var(--ink-soft);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .tag.urgent {
+    background: var(--red-bg);
+    color: var(--red);
+    font-weight: 500;
+  }
+  .price-tag {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .price-tag .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-mute);
+    margin-bottom: 4px;
+  }
+  .price-tag .range {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .feed-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 14px;
+    border-top: 1px solid var(--line-soft);
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .feed-meta {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+  .feed-meta .item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ─── PANEL ─── */
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .panel-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 17px;
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+  }
+
+  .booking-item {
+    display: flex;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .booking-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .booking-item:first-child { padding-top: 0; }
+
+  .time-block {
+    text-align: center;
+    flex-shrink: 0;
+    width: 52px;
+  }
+  .time-block .hour {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .time-block .ampm {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-mute);
+    margin-top: 4px;
+  }
+  .booking-info { flex: 1; min-width: 0; }
+  .booking-title { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+  .booking-meta { font-size: 12px; color: var(--ink-mute); }
+
+  /* Earnings chart */
+  .chart {
+    height: 120px;
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    padding: 16px 0 8px;
+    border-bottom: 1px solid var(--line-soft);
+    margin-bottom: 16px;
+  }
+  .bar {
+    flex: 1;
+    background: var(--clay);
+    border-radius: 4px 4px 0 0;
+    transition: background .2s;
+    cursor: pointer;
+    min-height: 4px;
+    position: relative;
+  }
+  .bar:hover { background: var(--terracotta); }
+  .bar.peak { background: var(--terracotta); }
+  .chart-axis {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-mute);
+  }
+  .chart-axis span { flex: 1; text-align: center; }
+
+  .earnings-totals {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .earn-total .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-mute);
+    margin-bottom: 4px;
+  }
+  .earn-total .val {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 24px;
+    letter-spacing: -0.015em;
+  }
+
+  /* ─── REVEAL ─── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    animation: reveal .7s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+  .delay-1 { animation-delay: .05s; }
+  .delay-2 { animation-delay: .12s; }
+  .delay-3 { animation-delay: .19s; }
+  .delay-4 { animation-delay: .26s; }
+  @keyframes reveal { to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 1100px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    body { flex-direction: column; }
+    aside {
+      width: 100%; height: auto; position: static;
+      border-right: none; border-bottom: 1px solid var(--line);
+      padding: 16px 20px;
+    }
+    .nav-section, .sidebar-foot, .logo-tag { display: none; }
+    main { max-width: 100%; padding: 24px 20px 60px; }
+    .stats { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .stat-value { font-size: 28px; }
+  }
+</style>
+<link rel="stylesheet" href="../prototype.css?v=interactive-8">
+</head>
+<body>
+
+<aside>
+  <div class="logo">
+    <span class="logo-mark"></span>
+    <span>Service2U</span>
+  </div>
+  <div class="logo-tag">Provider</div>
+
+  <div class="nav-section">
+    <div class="nav-label">Work</div>
+    <a href="#" class="nav-item active">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </a>
+    <a href="#" class="nav-item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      Job feed
+      <span class="count">7</span>
+    </a>
+    <a href="#" class="nav-item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      My bids
+      <span class="count">4</span>
+    </a>
+    <a href="#" class="nav-item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Schedule
+    </a>
+    <a href="#" class="nav-item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Messages
+      <span class="count">2</span>
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Business</div>
+    <a href="#" class="nav-item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      Earnings
+    </a>
+    <a href="#" class="nav-item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Profile
+    </a>
+    <a href="#" class="nav-item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Settings
+    </a>
+  </div>
+
+  <div class="sidebar-foot">
+    <div class="status-switch">
+      <div class="status-switch-label">Availability</div>
+      <div class="status-pills">
+        <div class="status-pill active" data-status>Online</div>
+        <div class="status-pill busy" data-status>Busy</div>
+        <div class="status-pill off" data-status>Off</div>
+      </div>
+    </div>
+    <div class="user-chip">
+      <div class="avatar">M</div>
+      <div class="info">
+        <div class="name">Maia Tane</div>
+        <div class="email">Maia's Cleaning Co.</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<main>
+  <div class="page-head reveal">
+    <div>
+      <div class="greeting-eyebrow"><span class="dot"></span> You're online · Auckland</div>
+      <h1>Kia ora, Maia. <em>7 new jobs</em> nearby.</h1>
+    </div>
+    <a href="#" class="btn btn-primary">View all jobs →</a>
+  </div>
+
+  <div class="stats">
+    <div class="stat reveal delay-1">
+      <div class="stat-label">Active bids</div>
+      <div class="stat-value">4</div>
+      <div class="stat-meta">2 viewed by customer</div>
+    </div>
+    <div class="stat reveal delay-2">
+      <div class="stat-label">Win rate</div>
+      <div class="stat-value">62%</div>
+      <div class="stat-meta"><span class="up">+8%</span> this month</div>
+    </div>
+    <div class="stat reveal delay-3">
+      <div class="stat-label">Jobs this week</div>
+      <div class="stat-value">9</div>
+      <div class="stat-meta">3 confirmed, 6 done</div>
+    </div>
+    <div class="stat reveal delay-4">
+      <div class="stat-label">Earnings · May</div>
+      <div class="stat-value">$2,840</div>
+      <div class="stat-meta"><span class="up">+$420</span> vs last month</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="section-head">
+        <h2>Job feed · nearby</h2>
+        <a href="#" class="section-link">Map view →</a>
+      </div>
+
+      <div class="feed-controls">
+        <div class="filter-pill active">All (7)</div>
+        <div class="filter-pill">Standard (3)</div>
+        <div class="filter-pill">Deep (2)</div>
+        <div class="filter-pill">Move-out (2)</div>
+        <div class="filter-pill">⚡ Urgent (1)</div>
+      </div>
+
+      <div class="job-feed">
+        <div class="feed-card urgent reveal delay-1">
+          <div class="feed-top">
+            <div>
+              <div class="feed-title">Standard clean · 2-bed apartment</div>
+              <div class="feed-sub">Grey Lynn · 1.4 km away · posted 12 min ago</div>
+              <div class="feed-tags">
+                <span class="tag urgent">⚡ Today</span>
+                <span class="tag">2 bed · 1 bath</span>
+                <span class="tag">85 m²</span>
+              </div>
+            </div>
+            <div class="price-tag">
+              <div class="label">Est. range</div>
+              <div class="range">$110–$150</div>
+            </div>
+          </div>
+          <div class="feed-foot">
+            <div class="feed-meta">
+              <span class="item">No bids yet</span>
+              <span class="item">·</span>
+              <span class="item" style="color: var(--terracotta); font-weight: 500;">Be first to bid</span>
+            </div>
+            <a href="#" class="btn btn-primary btn-sm">Place bid →</a>
+          </div>
+        </div>
+
+        <div class="feed-card reveal delay-2">
+          <div class="feed-top">
+            <div>
+              <div class="feed-title">Deep clean · 3-bed townhouse</div>
+              <div class="feed-sub">Ponsonby · 2.1 km away · posted 2h ago</div>
+              <div class="feed-tags">
+                <span class="tag">Within 3 days</span>
+                <span class="tag">3 bed · 2 bath</span>
+                <span class="tag">120 m²</span>
+                <span class="tag">+ extras</span>
+              </div>
+            </div>
+            <div class="price-tag">
+              <div class="label">Est. range</div>
+              <div class="range">$155–$215</div>
+            </div>
+          </div>
+          <div class="feed-foot">
+            <div class="feed-meta">
+              <span class="item">3 bids placed</span>
+              <span class="item">·</span>
+              <span class="item">Lowest: $135</span>
+            </div>
+            <a href="#" class="btn btn-primary btn-sm">Place bid →</a>
+          </div>
+        </div>
+
+        <div class="feed-card reveal delay-3">
+          <div class="feed-top">
+            <div>
+              <div class="feed-title">Move-out clean · 1-bed studio</div>
+              <div class="feed-sub">Mt Eden · 3.8 km away · posted yesterday</div>
+              <div class="feed-tags">
+                <span class="tag">Flexible</span>
+                <span class="tag">1 bed · 1 bath</span>
+                <span class="tag">55 m²</span>
+              </div>
+            </div>
+            <div class="price-tag">
+              <div class="label">Est. range</div>
+              <div class="range">$140–$190</div>
+            </div>
+          </div>
+          <div class="feed-foot">
+            <div class="feed-meta">
+              <span class="item">2 bids placed</span>
+            </div>
+            <a href="#" class="btn btn-primary btn-sm">Place bid →</a>
+          </div>
+        </div>
+
+        <div class="feed-card reveal delay-4">
+          <div class="feed-top">
+            <div>
+              <div class="feed-title">Standard clean · 4-bed villa</div>
+              <div class="feed-sub">Herne Bay · 3.2 km away · posted 4h ago</div>
+              <div class="feed-tags">
+                <span class="tag">This week</span>
+                <span class="tag">4 bed · 3 bath</span>
+                <span class="tag">180 m²</span>
+              </div>
+            </div>
+            <div class="price-tag">
+              <div class="label">Est. range</div>
+              <div class="range">$210–$280</div>
+            </div>
+          </div>
+          <div class="feed-foot">
+            <div class="feed-meta">
+              <span class="item">1 bid placed</span>
+            </div>
+            <a href="#" class="btn btn-primary btn-sm">Place bid →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel reveal delay-2">
+        <div class="panel-title">Today's schedule</div>
+        <div class="booking-item">
+          <div class="time-block">
+            <div class="hour">10:00</div>
+            <div class="ampm">AM</div>
+          </div>
+          <div class="booking-info">
+            <div class="booking-title">Weekly tidy · Studio</div>
+            <div class="booking-meta">Ella W. · 8 Nelson St · 2h</div>
+          </div>
+        </div>
+        <div class="booking-item">
+          <div class="time-block">
+            <div class="hour">1:30</div>
+            <div class="ampm">PM</div>
+          </div>
+          <div class="booking-info">
+            <div class="booking-title">Deep clean · 3-bed</div>
+            <div class="booking-meta">James K. · Parnell · 4h</div>
+          </div>
+        </div>
+        <div class="booking-item">
+          <div class="time-block">
+            <div class="hour">6:00</div>
+            <div class="ampm">PM</div>
+          </div>
+          <div class="booking-info">
+            <div class="booking-title">Move-out · 2-bed apt</div>
+            <div class="booking-meta">Priya M. · Newmarket · 5h</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel reveal delay-3">
+        <div class="panel-title">Earnings · this week</div>
+        <div class="earnings-totals">
+          <div class="earn-total">
+            <div class="label">Booked</div>
+            <div class="val">$1,180</div>
+          </div>
+          <div class="earn-total" style="text-align: right;">
+            <div class="label">Paid out</div>
+            <div class="val">$840</div>
+          </div>
+        </div>
+        <div class="chart">
+          <div class="bar" style="height: 35%;"></div>
+          <div class="bar" style="height: 55%;"></div>
+          <div class="bar" style="height: 42%;"></div>
+          <div class="bar peak" style="height: 88%;"></div>
+          <div class="bar" style="height: 70%;"></div>
+          <div class="bar" style="height: 60%;"></div>
+          <div class="bar" style="height: 48%;"></div>
+        </div>
+        <div class="chart-axis">
+          <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  document.querySelectorAll('[data-status]').forEach(p => {
+    p.addEventListener('click', () => {
+      document.querySelectorAll('[data-status]').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      const dot = document.querySelector('.greeting-eyebrow .dot');
+      const text = document.querySelector('.greeting-eyebrow');
+      const label = p.textContent.trim();
+      const colors = { 'Online': 'var(--green)', 'Busy': 'var(--amber)', 'Off': 'var(--ink-mute)' };
+      dot.style.background = colors[label];
+      text.innerHTML = `<span class="dot" style="background:${colors[label]}"></span> You're ${label.toLowerCase()} · Auckland`;
+    });
+  });
+</script>
+
+<script src="../prototype.js?v=interactive-8"></script>
+</body>
+</html>

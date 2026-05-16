@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Service2U App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf6f1;
+    --panel: #ffffff;
+    --warm: #f3ebe0;
+    --ink: #2a1f18;
+    --soft: #6b594c;
+    --muted: #9a8979;
+    --line: #e4d8c7;
+    --line-strong: #d7c8b8;
+    --terracotta: #c45a3a;
+    --green: #2d6e3e;
+    --blue: #314e89;
+    --purple: #6b3a8e;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Inter Tight", system-ui, sans-serif;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: .035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  a { color: inherit; }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(250, 246, 241, .92);
+    backdrop-filter: blur(14px);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: "Fraunces", serif;
+    font-size: 21px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+
+  .brand-mark {
+    position: relative;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--terracotta);
+  }
+
+  .brand-mark::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border-radius: 50%;
+    background: var(--bg);
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--soft);
+    background: var(--panel);
+    font-size: 13px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .pill.primary {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .layout {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+    gap: 0;
+    min-height: calc(100vh - 73px);
+  }
+
+  .sidebar {
+    border-right: 1px solid var(--line);
+    padding: 34px 24px;
+  }
+
+  .eyebrow {
+    margin-bottom: 14px;
+    color: var(--terracotta);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 0 0 12px;
+    font-family: "Fraunces", serif;
+    font-size: clamp(34px, 5vw, 52px);
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .lede {
+    margin: 0 0 26px;
+    color: var(--soft);
+    font-size: 16px;
+  }
+
+  .section-title {
+    margin: 26px 0 10px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+
+  .role-grid {
+    display: grid;
+    gap: 10px;
+    margin: 24px 0 28px;
+  }
+
+  .role-card {
+    display: block;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel);
+    text-decoration: none;
+  }
+
+  .role-card:hover {
+    border-color: var(--ink);
+    box-shadow: 0 14px 36px rgba(42, 31, 24, .08);
+  }
+
+  .role-card strong {
+    display: block;
+    font-family: "Fraunces", serif;
+    font-size: 21px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .role-card span {
+    display: block;
+    margin-top: 4px;
+    color: var(--soft);
+    font-size: 13px;
+  }
+
+  .screen-list {
+    display: grid;
+    gap: 8px;
+  }
+
+  .screen-link {
+    display: grid;
+    grid-template-columns: 10px 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: var(--soft);
+    text-decoration: none;
+  }
+
+  .screen-link:hover {
+    border-color: var(--line);
+    background: var(--warm);
+    color: var(--ink);
+  }
+
+  .screen-link.active {
+    border-color: var(--ink);
+    background: var(--panel);
+    color: var(--ink);
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent, var(--terracotta));
+  }
+
+  .screen-meta {
+    min-width: 0;
+  }
+
+  .screen-name {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .screen-desc {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .arrow {
+    color: var(--muted);
+    font-size: 16px;
+  }
+
+  .preview {
+    display: grid;
+    grid-template-rows: auto minmax(500px, 1fr);
+    min-width: 0;
+  }
+
+  .preview-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 22px 28px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(255, 255, 255, .45);
+  }
+
+  .preview-title {
+    min-width: 0;
+  }
+
+  .preview-title strong {
+    display: block;
+    font-family: "Fraunces", serif;
+    font-size: 24px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .preview-title span {
+    display: block;
+    margin-top: 3px;
+    color: var(--soft);
+    font-size: 13px;
+  }
+
+  .viewer-wrap {
+    padding: 20px;
+    min-width: 0;
+  }
+
+  iframe {
+    width: 100%;
+    height: calc(100vh - 158px);
+    min-height: 620px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: white;
+    box-shadow: 0 20px 55px rgba(42, 31, 24, .08);
+  }
+
+  @media (max-width: 900px) {
+    .topbar {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .layout {
+      display: block;
+    }
+
+    .sidebar {
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .preview-head {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    iframe {
+      height: 72vh;
+      min-height: 560px;
+    }
+  }
+</style>
+<link rel="stylesheet" href="prototype.css?v=interactive-8">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#dashboard" aria-label="Service2U home">
+      <span class="brand-mark"></span>
+      <span>Service2U</span>
+    </a>
+    <nav class="top-actions" aria-label="Primary app actions">
+      <a class="pill" href="#post-job">Post a Job</a>
+      <a class="pill" href="#provider-dashboard">Provider Mode</a>
+      <a class="pill primary" id="open-screen" href="files%20(2)/service2u-dashboard.html">Open Full Screen</a>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <div class="eyebrow">Prototype App</div>
+      <h1>Service2U screens, now connected.</h1>
+      <p class="lede">Use this launcher to move through the customer, provider, admin, and feedback experiences from one place.</p>
+
+      <div class="role-grid" aria-label="Choose a role">
+        <a class="role-card" href="#dashboard" data-screen="dashboard" data-role-choice="client">
+          <strong>Play as Client</strong>
+          <span>Post jobs, review bids, book, pay, and message providers.</span>
+        </a>
+        <a class="role-card" href="#provider-dashboard" data-screen="provider-dashboard" data-role-choice="provider">
+          <strong>Play as Provider</strong>
+          <span>Review nearby jobs, place bids, and manage provider work.</span>
+        </a>
+        <a class="role-card" href="#admin" data-screen="admin" data-role-choice="admin">
+          <strong>Play as Admin</strong>
+          <span>Moderate platform activity, users, disputes, and payments.</span>
+        </a>
+      </div>
+
+      <div class="section-title">Customer Flow</div>
+      <nav class="screen-list" aria-label="Customer screens">
+        <a class="screen-link active" style="--accent: var(--terracotta)" href="#dashboard" data-screen="dashboard">
+          <span class="dot"></span>
+          <span class="screen-meta"><span class="screen-name">Dashboard</span><span class="screen-desc">Customer overview and job history</span></span>
+          <span class="arrow">→</span>
+        </a>
+        <a class="screen-link" style="--accent: var(--terracotta)" href="#post-job" data-screen="post-job">
+          <span class="dot"></span>
+          <span class="screen-meta"><span class="screen-name">Post a Job</span><span class="screen-desc">Service type, details, and timing</span></span>
+          <span class="arrow">→</span>
+        </a>
+        <a class="screen-link" style="--accent: var(--blue)" href="#bid-review" data-screen="bid-review">
+          <span class="dot"></span>
+          <span class="screen-meta"><span class="screen-name">Review Bids</span><span class="screen-desc">Compare providers and pricing</span></span>
+          <span class="arrow">→</span>
+        </a>
+        <a class="screen-link" style="--accent: var(--purple)" href="#smart-match" data-screen="smart-match">
+          <span class="dot"></span>
+          <span class="screen-meta"><span class="screen-name">Smart Match</span><span class="screen-desc">AI-assisted provider selection</span></span>
+          <span class="arrow">→</span>
+        </a>
+        <a class="screen-link" style="--accent: var(--green)" href="#booking-payment" data-screen="booking-payment">
+          <span class="dot"></span>
+          <span class="screen-meta"><span class="screen-name">Booking Payment</span><span class="screen-desc">Confirm booking and checkout</span></span>
+          <span class="arrow">→</span>
+        </a>
+        <a class="screen-link" style="--accent: var(--blue)" href="#messages" data-screen="messages">
+          <span class="dot"></span>
+          <span class="screen-meta"><span class="screen-name">Messages</span><span class="screen-desc">Conversation and translation UI</span></span>
+          <span class="arrow">→</span>
+        </a>
+      </nav>
+
+      <div class="section-title">Operations</div>
+      <nav class="screen-list" aria-label="Operations screens">
+        <a class="screen-link" style="--accent: var(--green)" href="#provider-dashboard" data-screen="provider-dashboard">
+          <span class="dot"></span>
+          <span class="screen-meta"><span class="screen-name">Provider Dashboard</span><span class="screen-desc">Jobs, bids, schedule, earnings</span></span>
+          <span class="arrow">→</span>
+        </a>
+        <a class="screen-link" style="--accent: var(--purple)" href="#admin" data-screen="admin">
+          <span class="dot"></span>
+          <span class="screen-meta"><span class="screen-name">Admin</span><span class="screen-desc">Platform moderation and metrics</span></span>
+          <span class="arrow">→</span>
+        </a>
+        <a class="screen-link" style="--accent: var(--terracotta)" href="#feature-request" data-screen="feature-request">
+          <span class="dot"></span>
+          <span class="screen-meta"><span class="screen-name">Feature Request</span><span class="screen-desc">Feedback modal and upvotes</span></span>
+          <span class="arrow">→</span>
+        </a>
+      </nav>
+    </aside>
+
+    <section class="preview" aria-label="Selected screen preview">
+      <div class="preview-head">
+        <div class="preview-title">
+          <strong id="screen-title">Dashboard</strong>
+          <span id="screen-path">files (2)/service2u-dashboard.html</span>
+        </div>
+        <a class="pill" id="secondary-open" href="files%20(2)/service2u-dashboard.html">Open selected page →</a>
+      </div>
+      <div class="viewer-wrap">
+        <iframe id="viewer" title="Service2U screen preview" src="files%20(2)/service2u-dashboard.html"></iframe>
+      </div>
+    </section>
+  </main>
+
+<script>
+  const screens = {
+    "dashboard": {
+      title: "Dashboard",
+      path: "files (2)/service2u-dashboard.html",
+      url: "files%20(2)/service2u-dashboard.html"
+    },
+    "post-job": {
+      title: "Post a Job",
+      path: "files (2)/service2u-post-job.html",
+      url: "files%20(2)/service2u-post-job.html"
+    },
+    "bid-review": {
+      title: "Review Bids",
+      path: "files (1)/service2u-bid-review.html",
+      url: "files%20(1)/service2u-bid-review.html"
+    },
+    "smart-match": {
+      title: "Smart Match",
+      path: "files/service2u-smart-match.html",
+      url: "files/service2u-smart-match.html"
+    },
+    "booking-payment": {
+      title: "Booking Payment",
+      path: "files (1)/service2u-booking-payment.html",
+      url: "files%20(1)/service2u-booking-payment.html"
+    },
+    "messages": {
+      title: "Messages",
+      path: "files (1)/service2u-messages.html",
+      url: "files%20(1)/service2u-messages.html"
+    },
+    "provider-dashboard": {
+      title: "Provider Dashboard",
+      path: "files (1)/service2u-provider-dashboard.html",
+      url: "files%20(1)/service2u-provider-dashboard.html"
+    },
+    "admin": {
+      title: "Admin",
+      path: "files (1)/service2u-admin.html",
+      url: "files%20(1)/service2u-admin.html"
+    },
+    "feature-request": {
+      title: "Feature Request",
+      path: "files/service2u-feature-request.html",
+      url: "files/service2u-feature-request.html"
+    }
+  };
+
+  const links = Array.from(document.querySelectorAll("[data-screen]"));
+  const roleChoices = Array.from(document.querySelectorAll("[data-role-choice]"));
+  const viewer = document.getElementById("viewer");
+  const screenTitle = document.getElementById("screen-title");
+  const screenPath = document.getElementById("screen-path");
+  const openScreen = document.getElementById("open-screen");
+  const secondaryOpen = document.getElementById("secondary-open");
+
+  function setScreen(key) {
+    const screen = screens[key] || screens.dashboard;
+    links.forEach((link) => link.classList.toggle("active", link.dataset.screen === key));
+    viewer.src = screen.url;
+    screenTitle.textContent = screen.title;
+    screenPath.textContent = screen.path;
+    openScreen.href = screen.url;
+    secondaryOpen.href = screen.url;
+    document.title = `${screen.title} — Service2U App`;
+  }
+
+  roleChoices.forEach((choice) => {
+    choice.addEventListener("click", () => {
+      localStorage.setItem("protoRole", choice.dataset.roleChoice);
+    });
+  });
+
+  function route() {
+    const key = window.location.hash.replace("#", "") || "dashboard";
+    setScreen(key);
+  }
+
+  window.addEventListener("hashchange", route);
+  route();
+</script>
+<script src="prototype.js?v=interactive-8"></script>
+</body>
+</html>

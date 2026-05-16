@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard — Service2U</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #faf6f1;
+    --bg-warm:   #f3ebe0;
+    --bg-card:   #ffffff;
+    --ink:       #2a1f18;
+    --ink-soft:  #6b594c;
+    --ink-mute:  #9a8979;
+    --terracotta:#c45a3a;
+    --terracotta-deep:#a8472b;
+    --clay:      #e9c9a8;
+    --line:      #e4d8c7;
+    --line-soft: #efe6d6;
+    --green:     #2d6e3e;
+    --green-bg:  #eaf5ed;
+    --amber:     #b27a1c;
+    --amber-bg:  #faefd6;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter Tight', sans-serif;
+    font-weight: 400;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: .03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ─── SIDEBAR ─── */
+  aside {
+    width: 240px;
+    background: var(--bg);
+    border-right: 1px solid var(--line);
+    padding: 28px 20px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+  }
+
+  .logo {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 8px;
+    margin-bottom: 36px;
+  }
+  .logo-mark {
+    width: 20px; height: 20px;
+    background: var(--terracotta);
+    border-radius: 50%;
+    position: relative;
+  }
+  .logo-mark::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    background: var(--bg);
+    border-radius: 50%;
+  }
+
+  .nav-section {
+    margin-bottom: 28px;
+  }
+  .nav-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-mute);
+    padding: 0 12px;
+    margin-bottom: 10px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-size: 14px;
+    margin-bottom: 2px;
+    transition: all .15s;
+  }
+  .nav-item:hover { background: var(--bg-warm); color: var(--ink); }
+  .nav-item.active {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .nav-item svg { flex-shrink: 0; }
+  .nav-item .count {
+    margin-left: auto;
+    background: var(--bg-warm);
+    color: var(--ink-soft);
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: 500;
+  }
+  .nav-item.active .count { background: rgba(255,255,255,.15); color: var(--bg); }
+
+  .sidebar-foot {
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+  .user-chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .user-chip:hover { background: var(--bg-warm); }
+  .user-chip .avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--terracotta);
+    color: white;
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+  .user-chip .info { flex: 1; min-width: 0; }
+  .user-chip .name { font-size: 13px; font-weight: 500; color: var(--ink); }
+  .user-chip .email { font-size: 11px; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ─── MAIN ─── */
+  main {
+    flex: 1;
+    padding: 36px 48px 80px;
+    position: relative;
+    z-index: 2;
+    max-width: calc(100vw - 240px);
+  }
+
+  .page-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 40px;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .greeting-eyebrow {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .greeting-eyebrow .dot {
+    width: 6px; height: 6px;
+    background: var(--terracotta);
+    border-radius: 50%;
+  }
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: clamp(32px, 4vw, 44px);
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+  }
+  h1 em { font-style: italic; color: var(--terracotta); font-weight: 300; }
+
+  .btn {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 12px 22px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all .25s ease;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .btn-primary:hover {
+    background: var(--terracotta);
+    transform: translateY(-1px);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink);
+  }
+  .btn-ghost:hover { background: var(--bg-warm); }
+
+  /* ─── STATS ─── */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .stat {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px 24px;
+    transition: border-color .2s;
+  }
+  .stat:hover { border-color: var(--clay); }
+  .stat-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-mute);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .stat-value {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 36px;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .stat-meta {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 8px;
+  }
+  .stat-meta .up { color: var(--green); }
+
+  /* ─── SECTION HEADS ─── */
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 20px;
+    gap: 16px;
+  }
+  h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 22px;
+    letter-spacing: -0.015em;
+  }
+  .section-link {
+    font-size: 13px;
+    color: var(--ink-soft);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 1px;
+  }
+  .section-link:hover { color: var(--terracotta); border-color: var(--terracotta); }
+
+  /* ─── GRID LAYOUT ─── */
+  .grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 28px;
+    margin-bottom: 40px;
+  }
+
+  /* ─── ACTIVE JOBS ─── */
+  .jobs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .job-card {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px;
+    transition: all .2s;
+    cursor: pointer;
+  }
+  .job-card:hover {
+    border-color: var(--terracotta);
+    transform: translateY(-1px);
+  }
+  .job-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+    gap: 16px;
+  }
+  .job-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    margin-bottom: 4px;
+  }
+  .job-sub {
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+
+  .status {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .status::before {
+    content: "";
+    width: 6px; height: 6px;
+    border-radius: 50%;
+  }
+  .status.bidding { background: var(--amber-bg); color: var(--amber); }
+  .status.bidding::before { background: var(--amber); animation: pulse 2s infinite; }
+  .status.confirmed { background: var(--green-bg); color: var(--green); }
+  .status.confirmed::before { background: var(--green); }
+  .status.scheduled { background: #eef0fa; color: #3a4ca8; }
+  .status.scheduled::before { background: #3a4ca8; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .35; }
+  }
+
+  .job-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line-soft);
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .job-meta-row .meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .job-meta-row .meta strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .job-meta-row .right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--terracotta);
+    font-weight: 500;
+  }
+
+  /* mini bidder avatars */
+  .bidders {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .avatar-stack {
+    display: flex;
+  }
+  .avatar-stack .avatar {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    border: 2px solid var(--bg-card);
+    margin-left: -8px;
+    color: white;
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .avatar-stack .avatar:first-child { margin-left: 0; }
+  .av-1 { background: #c45a3a; }
+  .av-2 { background: #6b8e7f; }
+  .av-3 { background: #b8945c; }
+  .av-4 { background: #5a6b8e; }
+
+  /* ─── SIDE PANEL ─── */
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .panel-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 17px;
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+  }
+
+  .upcoming-item {
+    display: flex;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .upcoming-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .upcoming-item:first-child { padding-top: 0; }
+
+  .date-block {
+    text-align: center;
+    flex-shrink: 0;
+    width: 44px;
+  }
+  .date-block .day {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--terracotta);
+  }
+  .date-block .month {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-mute);
+    margin-top: 4px;
+  }
+
+  .up-info { flex: 1; min-width: 0; }
+  .up-title { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+  .up-meta { font-size: 12px; color: var(--ink-mute); }
+
+  /* messages */
+  .msg-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line-soft);
+    cursor: pointer;
+    transition: background .15s;
+    margin: 0 -10px;
+    padding-left: 10px;
+    padding-right: 10px;
+    border-radius: 8px;
+  }
+  .msg-item:hover { background: var(--bg-warm); }
+  .msg-item:last-child { border-bottom: none; }
+
+  .msg-item .avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    color: white;
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .msg-body { flex: 1; min-width: 0; }
+  .msg-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2px;
+  }
+  .msg-name { font-size: 13px; font-weight: 500; }
+  .msg-time { font-size: 11px; color: var(--ink-mute); }
+  .msg-text {
+    font-size: 13px;
+    color: var(--ink-soft);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .unread .msg-name::after {
+    content: "";
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: var(--terracotta);
+    border-radius: 50%;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .unread .msg-text { color: var(--ink); font-weight: 500; }
+
+  /* ─── HISTORY TABLE ─── */
+  .table-wrap {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th {
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-mute);
+    font-weight: 500;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+  }
+  td {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 14px;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fdfaf5; }
+  .stars { color: #d4a256; letter-spacing: 1px; font-size: 13px; }
+  .price { font-family: 'Fraunces', serif; font-weight: 500; font-size: 15px; }
+
+  /* ─── REVEAL ─── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    animation: reveal .7s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+  .delay-1 { animation-delay: .05s; }
+  .delay-2 { animation-delay: .12s; }
+  .delay-3 { animation-delay: .19s; }
+  .delay-4 { animation-delay: .26s; }
+  @keyframes reveal {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 1100px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    body { flex-direction: column; }
+    aside {
+      width: 100%;
+      height: auto;
+      position: static;
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+      padding: 16px 20px;
+      flex-direction: row;
+      align-items: center;
+      gap: 16px;
+    }
+    .nav-section, .sidebar-foot { display: none; }
+    .logo { margin-bottom: 0; }
+    main {
+      max-width: 100%;
+      padding: 24px 20px 60px;
+    }
+    .stats { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .stat-value { font-size: 28px; }
+    th, td { padding: 12px 16px; font-size: 13px; }
+    .table-wrap { overflow-x: auto; }
+    .job-meta-row { flex-wrap: wrap; gap: 10px 16px; }
+  }
+</style>
+<link rel="stylesheet" href="../prototype.css?v=interactive-8">
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside>
+  <div class="logo">
+    <span class="logo-mark"></span>
+    <span>Service2U</span>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Main</div>
+    <a href="#" class="nav-item active">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </a>
+    <a href="#" class="nav-item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      My jobs
+      <span class="count">3</span>
+    </a>
+    <a href="#" class="nav-item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Messages
+      <span class="count">2</span>
+    </a>
+    <a href="#" class="nav-item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Schedule
+    </a>
+    <a href="#" class="nav-item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      Payments
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Account</div>
+    <a href="#" class="nav-item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      Properties
+    </a>
+    <a href="#" class="nav-item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Settings
+    </a>
+  </div>
+
+  <div class="sidebar-foot">
+    <div class="user-chip">
+      <div class="avatar">EW</div>
+      <div class="info">
+        <div class="name">Ella Whitford</div>
+        <div class="email">ella@example.co.nz</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main>
+  <div class="page-head reveal">
+    <div>
+      <div class="greeting-eyebrow"><span class="dot"></span> Friday, 8 May</div>
+      <h1>Morning, Ella. <em>Three bids</em> are in.</h1>
+    </div>
+    <a href="#" class="btn btn-primary">+ Post a new job</a>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat reveal delay-1">
+      <div class="stat-label">Active jobs</div>
+      <div class="stat-value">3</div>
+      <div class="stat-meta">2 awaiting your choice</div>
+    </div>
+    <div class="stat reveal delay-2">
+      <div class="stat-label">Total bids</div>
+      <div class="stat-value">11</div>
+      <div class="stat-meta"><span class="up">+4</span> in the last 24h</div>
+    </div>
+    <div class="stat reveal delay-3">
+      <div class="stat-label">Avg saving</div>
+      <div class="stat-value">$28</div>
+      <div class="stat-meta">vs first bid received</div>
+    </div>
+    <div class="stat reveal delay-4">
+      <div class="stat-label">Spent this month</div>
+      <div class="stat-value">$340</div>
+      <div class="stat-meta">across 3 bookings</div>
+    </div>
+  </div>
+
+  <!-- ACTIVE JOBS + SIDE PANEL -->
+  <div class="grid">
+    <div>
+      <div class="section-head">
+        <h2>Active jobs</h2>
+        <a href="#" class="section-link">See all →</a>
+      </div>
+
+      <div class="jobs-list">
+        <!-- Bidding -->
+        <div class="job-card reveal delay-1">
+          <div class="job-top">
+            <div>
+              <div class="job-title">Deep clean · 3-bed townhouse</div>
+              <div class="job-sub">12 Vermont St, Ponsonby · Posted 2h ago</div>
+            </div>
+            <span class="status bidding">Bidding open</span>
+          </div>
+          <div class="job-meta-row">
+            <div class="bidders">
+              <div class="avatar-stack">
+                <div class="avatar av-1">M</div>
+                <div class="avatar av-2">S</div>
+                <div class="avatar av-3">T</div>
+              </div>
+              <strong style="color: var(--ink); font-size: 13px;">3 bids</strong>
+            </div>
+            <div class="meta">From <strong>$135</strong></div>
+            <div class="right">Review bids →</div>
+          </div>
+        </div>
+
+        <!-- Bidding 2 -->
+        <div class="job-card reveal delay-2">
+          <div class="job-top">
+            <div>
+              <div class="job-title">Move-out clean · 2-bed apartment</div>
+              <div class="job-sub">8B Nelson St, City Centre · Posted yesterday</div>
+            </div>
+            <span class="status bidding">Bidding open</span>
+          </div>
+          <div class="job-meta-row">
+            <div class="bidders">
+              <div class="avatar-stack">
+                <div class="avatar av-2">L</div>
+                <div class="avatar av-4">K</div>
+                <div class="avatar av-1">R</div>
+                <div class="avatar av-3">+1</div>
+              </div>
+              <strong style="color: var(--ink); font-size: 13px;">5 bids</strong>
+            </div>
+            <div class="meta">From <strong>$220</strong></div>
+            <div class="right">Review bids →</div>
+          </div>
+        </div>
+
+        <!-- Confirmed -->
+        <div class="job-card reveal delay-3">
+          <div class="job-top">
+            <div>
+              <div class="job-title">Weekly tidy · 1-bed studio</div>
+              <div class="job-sub">Maia's Cleaning Co. · Tomorrow, 10:00 AM</div>
+            </div>
+            <span class="status confirmed">Confirmed</span>
+          </div>
+          <div class="job-meta-row">
+            <div class="meta">Provider <strong>Maia Tane</strong></div>
+            <div class="meta">Total <strong>$92</strong></div>
+            <div class="right">Message →</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIDE PANEL -->
+    <div>
+      <div class="panel reveal delay-2">
+        <div class="panel-title">Upcoming</div>
+        <div class="upcoming-item">
+          <div class="date-block">
+            <div class="day">09</div>
+            <div class="month">May</div>
+          </div>
+          <div class="up-info">
+            <div class="up-title">Weekly tidy · Studio</div>
+            <div class="up-meta">10:00 AM · Maia Tane</div>
+          </div>
+        </div>
+        <div class="upcoming-item">
+          <div class="date-block">
+            <div class="day">14</div>
+            <div class="month">May</div>
+          </div>
+          <div class="up-info">
+            <div class="up-title">Window clean</div>
+            <div class="up-meta">2:00 PM · Sparkle Auckland</div>
+          </div>
+        </div>
+        <div class="upcoming-item">
+          <div class="date-block">
+            <div class="day">21</div>
+            <div class="month">May</div>
+          </div>
+          <div class="up-info">
+            <div class="up-title">Weekly tidy · Studio</div>
+            <div class="up-meta">10:00 AM · Maia Tane</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel reveal delay-3">
+        <div class="panel-title">Messages</div>
+        <div class="msg-item unread">
+          <div class="avatar av-1">M</div>
+          <div class="msg-body">
+            <div class="msg-top">
+              <span class="msg-name">Maia Tane</span>
+              <span class="msg-time">12m</span>
+            </div>
+            <div class="msg-text">Confirmed for tomorrow 10am, see you then!</div>
+          </div>
+        </div>
+        <div class="msg-item unread">
+          <div class="avatar av-2">S</div>
+          <div class="msg-body">
+            <div class="msg-top">
+              <span class="msg-name">Sparkle Auckland</span>
+              <span class="msg-time">1h</span>
+            </div>
+            <div class="msg-text">Quick question about parking access...</div>
+          </div>
+        </div>
+        <div class="msg-item">
+          <div class="avatar av-3">T</div>
+          <div class="msg-body">
+            <div class="msg-top">
+              <span class="msg-name">Tidy Bros</span>
+              <span class="msg-time">Yesterday</span>
+            </div>
+            <div class="msg-text">Thanks for booking with us — leaving a review?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="section-head">
+    <h2>Recent bookings</h2>
+    <a href="#" class="section-link">View all history →</a>
+  </div>
+  <div class="table-wrap reveal delay-2">
+    <table>
+      <thead>
+        <tr>
+          <th>Service</th>
+          <th>Provider</th>
+          <th>Date</th>
+          <th>Rating</th>
+          <th style="text-align: right;">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Deep clean</strong> · 3-bed townhouse</td>
+          <td>Maia's Cleaning Co.</td>
+          <td>2 May 2026</td>
+          <td><span class="stars">★★★★★</span></td>
+          <td style="text-align: right;"><span class="price">$148</span></td>
+        </tr>
+        <tr>
+          <td><strong>Weekly tidy</strong> · Studio</td>
+          <td>Maia's Cleaning Co.</td>
+          <td>25 Apr 2026</td>
+          <td><span class="stars">★★★★★</span></td>
+          <td style="text-align: right;"><span class="price">$92</span></td>
+        </tr>
+        <tr>
+          <td><strong>Window clean</strong></td>
+          <td>Sparkle Auckland</td>
+          <td>18 Apr 2026</td>
+          <td><span class="stars">★★★★☆</span></td>
+          <td style="text-align: right;"><span class="price">$68</span></td>
+        </tr>
+        <tr>
+          <td><strong>Move-in clean</strong> · 2-bed apt</td>
+          <td>Tidy Bros</td>
+          <td>3 Apr 2026</td>
+          <td><span class="stars">★★★★★</span></td>
+          <td style="text-align: right;"><span class="price">$185</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<script src="../prototype.js?v=interactive-8"></script>
+</body>
+</html>
